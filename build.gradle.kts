@@ -21,7 +21,7 @@ val javaVersion = when {
     is120x -> 17
     else -> 21
 }
-val enableGameTests = !is26x && project.hasProperty("enableGameTests") && project.property("enableGameTests") == "true"
+val enableGameTests = project.hasProperty("enableGameTests") && project.property("enableGameTests") == "true"
 
 version = providers.gradleProperty("mod_version").get()
 group = providers.gradleProperty("maven_group").get()
