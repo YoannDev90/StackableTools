@@ -14,30 +14,29 @@ import stackabletools.config.ConfigManager
 @Mixin(ScreenHandler::class)
 abstract class ScreenHandlerMixin {
 
-    private fun tryMerge(handler: ScreenHandler, slotIndex: Int, player: PlayerEntity): Boolean {
+    private fun tryMerge(handler: ScreenHandler, slotIndex: Int, button: Int): Boolean {
         if (slotIndex < 0 || slotIndex >= handler.slots.size) return false
         val slot = handler.getSlot(slotIndex)
         val cursorStack = handler.cursorStack
         val slotStack = slot.stack
         if (cursorStack.isEmpty || slotStack.isEmpty) return false
+        if (!slot.canInsert(cursorStack)) return false
         if (!StackableToolsUtils.isStackableItem(cursorStack) || !StackableToolsUtils.canStackItems(cursorStack, slotStack)) return false
 
         val cfg = ConfigManager.getConfig().stacking
-        val maxStack = when (cursorStack.item) {
-            is SwordItem, is TridentItem -> cfg.maxWeaponsStackSize
-            is ToolItem -> cfg.maxToolStackSize
-            is PotionItem -> cfg.maxPotionStackSize
-            is EnchantedBookItem -> cfg.maxEnchantedBooksStackSize
-            is ElytraItem -> cfg.maxElytraStackSize
-            is ArmorItem -> cfg.maxArmorPieceStackSize
-            else -> cfg.maxStackSize
-        }.toInt()
+        val maxStack = StackableToolsUtils.maxStackFor(cursorStack, cfg)
 
         val canTransfer = (maxStack - slotStack.count).coerceAtLeast(0)
         if (canTransfer <= 0) return false
-        val toTransfer = minOf(cursorStack.count, canTransfer)
+        val requested = when (button) {
+            0 -> cursorStack.count
+            1 -> 1
+            else -> return false
+        }
+        val toTransfer = minOf(requested, canTransfer)
         slotStack.count += toTransfer
         cursorStack.count -= toTransfer
+        if (cursorStack.isEmpty) handler.cursorStack = ItemStack.EMPTY
         handler.syncState()
         return true
     }
@@ -46,6 +45,6 @@ abstract class ScreenHandlerMixin {
     private fun onSlotClick(slotIndex: Int, button: Int, actionType: SlotActionType, player: PlayerEntity, ci: CallbackInfo) {
         if (player.getWorld().isClient) return
         val handler = this as Any as ScreenHandler
-        if (actionType == SlotActionType.PICKUP && tryMerge(handler, slotIndex, player)) ci.cancel()
+        if (actionType == SlotActionType.PICKUP && tryMerge(handler, slotIndex, button)) ci.cancel()
     }
 }

@@ -15,12 +15,13 @@ import stackabletools.config.ConfigManager
 @Mixin(AbstractContainerMenu::class)
 abstract class ScreenHandlerMixin {
 
-    private fun tryMerge(handler: AbstractContainerMenu, slotIndex: Int): Boolean {
+    private fun tryMerge(handler: AbstractContainerMenu, slotIndex: Int, button: Int): Boolean {
         if (slotIndex < 0 || slotIndex >= handler.slots.size) return false
         val slot = handler.getSlot(slotIndex)
         val cursorStack = handler.carried
         val slotStack = slot.item
         if (cursorStack.isEmpty || slotStack.isEmpty) return false
+        if (!slot.mayPlace(cursorStack)) return false
         if (!StackableToolsUtils.isStackableItem(cursorStack) || !StackableToolsUtils.canStackItems(cursorStack, slotStack)) return false
 
         val cfg = ConfigManager.getConfig().stacking
@@ -28,9 +29,15 @@ abstract class ScreenHandlerMixin {
 
         val canTransfer = (maxStack - slotStack.count).coerceAtLeast(0)
         if (canTransfer <= 0) return false
-        val toTransfer = minOf(cursorStack.count, canTransfer)
+        val requested = when (button) {
+            0 -> cursorStack.count
+            1 -> 1
+            else -> return false
+        }
+        val toTransfer = minOf(requested, canTransfer)
         slotStack.count += toTransfer
         cursorStack.count -= toTransfer
+        if (cursorStack.isEmpty) handler.carried = ItemStack.EMPTY
         handler.broadcastChanges()
         return true
     }
@@ -39,6 +46,6 @@ abstract class ScreenHandlerMixin {
     private fun onSlotClick(slotIndex: Int, button: Int, input: ContainerInput, player: Player, ci: CallbackInfo) {
         if (player !is ServerPlayer) return
         val handler = this as Any as AbstractContainerMenu
-        if (input == ContainerInput.PICKUP && tryMerge(handler, slotIndex)) ci.cancel()
+        if (input == ContainerInput.PICKUP && tryMerge(handler, slotIndex, button)) ci.cancel()
     }
 }
