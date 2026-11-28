@@ -13,9 +13,7 @@ data class StackableToolsConfig(
      */
     data class LoggingConfig(
         var enable: Boolean = true,
-        var level: String = "INFO",
-        var inFile: Boolean = true,
-        var inConsole: Boolean = true
+        var level: String = "INFO"
     )
 
     /**

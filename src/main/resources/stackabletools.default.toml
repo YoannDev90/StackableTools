@@ -3,12 +3,8 @@
 [logging]
 # Activer ou désactiver les logs du mod
 enable = true
-# Niveau de log (INFO, DEBUG, ERROR)
+# Niveau de log minimal (DEBUG, INFO, WARN, ERROR, OFF)
 level = "INFO"
-# Sauvegarder les logs dans un fichier
-in_file = true
-# Afficher les logs dans la console
-in_console = true
 
 [stacking]
 # Activer ou désactiver l'empilement global
@@ -25,7 +21,7 @@ max_armor_piece_stack_size = 1
 
 # Catégories actives (tools, potions, armors, enchant_book, weapon, all)
 # Utilise des enums internes pour une configuration plus robuste
-active_categories = ["tools", "potions", "enchant_book", "weapons"]
+active_categories = ["tools", "potions", "armors", "enchant_book", "weapons", "elytra"]
 
 # Liste d'IDs d'items (ex: "minecraft:diamond_hoe")
 # Item IDs à ignorer (prioritaire sur les catégories)

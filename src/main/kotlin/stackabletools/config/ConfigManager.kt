@@ -25,6 +25,12 @@ object ConfigManager {
     }
 
     /**
+     * Returns the cached configuration without triggering a load.
+     * Used by the logger so error reporting during a failed load cannot recurse.
+     */
+    internal fun getCachedConfigOrNull(): StackableToolsConfig? = cachedConfig
+
+    /**
      * Loads the configuration from the file (or creates it by default).
      * @return The loaded configuration.
      */
@@ -40,14 +46,12 @@ object ConfigManager {
             
             val logging = StackableToolsConfig.LoggingConfig(
                 enable = toml.getBoolean("logging.enable", true),
-                level = toml.getString("logging.level", "INFO"),
-                inFile = toml.getBoolean("logging.in_file", true),
-                inConsole = toml.getBoolean("logging.in_console", true)
+                level = toml.getString("logging.level", "INFO")
             )
 
             val categoriesRaw = toml.getList<String>("stacking.active_categories") ?: listOf()
             val categories = categoriesRaw.mapNotNull { StackingCategory.fromString(it) }
-                .ifEmpty { listOf(StackingCategory.TOOLS, StackingCategory.POTIONS, StackingCategory.ENCHANTED_BOOKS, StackingCategory.WEAPONS) }
+                .ifEmpty { StackableToolsConfig.getDefault().stacking.activeCategories }
 
             val stacking = StackableToolsConfig.StackingConfig(
                 enable = toml.getBoolean("stacking.enable", true),
@@ -68,10 +72,10 @@ object ConfigManager {
             CustomLogger.info("Configuration successfully loaded from $CONFIG_FILE_PATH")
             config
         } catch (e: Exception) {
-            CustomLogger.error("CRITICAL: Fatal error while loading configuration: ${e.message}")
-            CustomLogger.error("Default configuration will be used.")
             val defaultConfig = StackableToolsConfig(isLoaded = true)
             cachedConfig = defaultConfig
+            CustomLogger.error("CRITICAL: Fatal error while loading configuration: ${e.message}")
+            CustomLogger.error("Default configuration will be used.")
             defaultConfig
         }
     }
@@ -90,9 +94,7 @@ object ConfigManager {
             val data = mapOf(
                 "logging" to mapOf(
                     "enable" to config.logging.enable,
-                    "level" to config.logging.level,
-                    "in_file" to config.logging.inFile,
-                    "in_console" to config.logging.inConsole
+                    "level" to config.logging.level
                 ),
                 "stacking" to mapOf(
                     "enable" to config.stacking.enable,
@@ -119,8 +121,6 @@ object ConfigManager {
     private val configSetters: Map<String, (StackableToolsConfig, Any) -> StackableToolsConfig> = mapOf(
         "logging.enable" to { c, v -> c.copy(logging = c.logging.copy(enable = v as Boolean)) },
         "logging.level" to { c, v -> c.copy(logging = c.logging.copy(level = v as String)) },
-        "logging.in_file" to { c, v -> c.copy(logging = c.logging.copy(inFile = v as Boolean)) },
-        "logging.in_console" to { c, v -> c.copy(logging = c.logging.copy(inConsole = v as Boolean)) },
         "stacking.enable" to { c, v -> c.copy(stacking = c.stacking.copy(enable = v as Boolean)) },
         "stacking.max_stack_size" to { c, v -> c.copy(stacking = c.stacking.copy(maxStackSize = v as Long)) },
         "stacking.max_tool_stack_size" to { c, v -> c.copy(stacking = c.stacking.copy(maxToolStackSize = v as Long)) },
