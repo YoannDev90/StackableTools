@@ -30,9 +30,6 @@ jobs:
           FILTERED="[]"
           while read -r entry; do
             MC_SRC=$(echo "$entry" | jq -r '.mc_src')
-            case "$MC_SRC" in
-              26*) continue ;;
-            esac
             if [ -d "src/mc-$MC_SRC" ]; then
               FILTERED=$(echo "$FILTERED" | jq -c ". + [$entry]")
             fi

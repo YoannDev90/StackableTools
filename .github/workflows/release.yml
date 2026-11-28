@@ -72,7 +72,7 @@ jobs:
           ./gradlew clean build "${PROPS[@]}" --no-daemon -q
 
       - name: Run game tests
-        if: steps.check_src.outputs.exists == 'true' && github.event.inputs.run-tests == 'true' && !startsWith(matrix.mc_src, '26')
+        if: steps.check_src.outputs.exists == 'true' && github.event.inputs.run-tests == 'true'
         run: |
           PROPS=(-DmcVersion="${{ matrix.mc_src }}" -PmcVersion="${{ matrix.mc_src }}" -Pminecraft_version="${{ matrix.mc_ver }}" -Pfabric_api_version="${{ matrix.fabric_api }}" -PenableGameTests=true)
           [ -n "${{ matrix.yarn }}" ] && PROPS+=(-Pyarn_mappings="${{ matrix.yarn }}")
