@@ -183,6 +183,20 @@
       "minecraft_version": "26.1.2",
       "fabric_api_version": "0.152.1+26.1.2",
       "loader_version": "0.19.3"
+    },
+    {
+      "version": "26.2",
+      "mcVersion": "26.2",
+      "minecraft_version": "26.2",
+      "fabric_api_version": "0.161.0+26.2",
+      "loader_version": "0.20.1"
+    },
+    {
+      "version": "26.3",
+      "mcVersion": "26.3",
+      "minecraft_version": "26.3",
+      "fabric_api_version": "0.167.0+26.3",
+      "loader_version": "0.20.1"
     }
   ]
 }
