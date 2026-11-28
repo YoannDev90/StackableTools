@@ -14,14 +14,14 @@ plugins {
 
 val sysMcVersion: String = System.getProperty("mcVersion") ?: "1.21.4"
 val mcVersion: String = (project.findProperty("mcVersion") as? String) ?: sysMcVersion
-val is261 = mcVersion.startsWith("26")
+val is26x = mcVersion.startsWith("26")
 val is120x = mcVersion.startsWith("1.20")
 val javaVersion = when {
-    is261 -> 25
+    is26x -> 25
     is120x -> 17
     else -> 21
 }
-val enableGameTests = !is261 && project.hasProperty("enableGameTests") && project.property("enableGameTests") == "true"
+val enableGameTests = !is26x && project.hasProperty("enableGameTests") && project.property("enableGameTests") == "true"
 
 version = providers.gradleProperty("mod_version").get()
 group = providers.gradleProperty("maven_group").get()
@@ -68,7 +68,7 @@ sourceSets {
 dependencies {
     minecraft("com.mojang:minecraft:${providers.gradleProperty("minecraft_version").get()}")
 
-    if (is261) {
+    if (is26x) {
         implementation("net.fabricmc:fabric-loader:${providers.gradleProperty("loader_version").get()}")
         implementation("net.fabricmc.fabric-api:fabric-api:${providers.gradleProperty("fabric_api_version").get()}")
         implementation("net.fabricmc:fabric-language-kotlin:${providers.gradleProperty("fabric_kotlin_version").get()}")
