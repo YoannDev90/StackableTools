@@ -47,8 +47,8 @@ object StackableToolsUtils {
         if (a.isEmpty || b.isEmpty) return false
         if (a.item !== b.item) return false
         
-        // RULE: We only stack FRESH items (damage == 0).
-        if (a.item is ArmorItem || a.item is SwordItem || a.item is TridentItem || a.item === Items.ELYTRA) {
+        // RULE: We only stack FRESH damageable items (damage == 0).
+        if (a.get(DataComponentTypes.DAMAGE) != null || a.get(DataComponentTypes.MAX_DAMAGE) != null) {
             if (a.damage > 0 || b.damage > 0) return false
         }
 

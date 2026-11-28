@@ -118,6 +118,21 @@ object StackableToolsUtils {
     }
 
     /**
+     * Returns the configured maximum stack size for the given item stack.
+     */
+    fun maxStackFor(stack: ItemStack, cfg: stackabletools.config.StackableToolsConfig.StackingConfig): Int {
+        return when (stack.item) {
+            is SwordItem, is TridentItem -> cfg.maxWeaponsStackSize
+            is ToolItem -> cfg.maxToolStackSize
+            is PotionItem -> cfg.maxPotionStackSize
+            is EnchantedBookItem -> cfg.maxEnchantedBooksStackSize
+            is ElytraItem -> cfg.maxElytraStackSize
+            is ArmorItem -> cfg.maxArmorPieceStackSize
+            else -> cfg.maxStackSize
+        }.toInt().coerceAtLeast(1)
+    }
+
+    /**
      * Internal logic to compute if an item is stackable.
      */
     private fun computeIsStackable(stack: ItemStack, config: stackabletools.config.StackableToolsConfig, itemId: String): Boolean {

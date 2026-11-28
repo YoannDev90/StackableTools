@@ -4,11 +4,9 @@ import net.minecraft.entity.player.PlayerInventory
 import net.minecraft.item.ArmorItem
 import net.minecraft.item.ElytraItem
 import net.minecraft.item.ItemStack
-import net.minecraft.item.PotionItem
 import net.minecraft.item.ToolItem
 import net.minecraft.item.SwordItem
 import net.minecraft.item.TridentItem
-import net.minecraft.item.EnchantedBookItem
 import org.spongepowered.asm.mixin.Mixin
 import org.spongepowered.asm.mixin.Shadow
 import org.spongepowered.asm.mixin.injection.At
@@ -52,15 +50,7 @@ abstract class InventoryMixin {
 
         val cfg = ConfigManager.getConfig().stacking
         // Determine the max stack size based on item category
-        val maxStackSize = when (stack.item) {
-            is SwordItem, is TridentItem -> cfg.maxWeaponsStackSize
-            is ToolItem -> cfg.maxToolStackSize
-            is PotionItem -> cfg.maxPotionStackSize
-            is EnchantedBookItem -> cfg.maxEnchantedBooksStackSize
-            is ElytraItem -> cfg.maxElytraStackSize
-            is ArmorItem -> cfg.maxArmorPieceStackSize
-            else -> cfg.maxStackSize
-        }.toInt()
+        val maxStackSize = StackableToolsUtils.maxStackFor(stack, cfg)
 
         var remaining = stack.count
         val originalCount = stack.count

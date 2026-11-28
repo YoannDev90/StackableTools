@@ -1,18 +1,13 @@
 package stackabletools.mixin
 
+import net.minecraft.component.DataComponentTypes
 import net.minecraft.entity.player.PlayerInventory
-import net.minecraft.item.ArmorItem
 import net.minecraft.item.ItemStack
-import net.minecraft.item.SwordItem
-import net.minecraft.item.TridentItem
-import net.minecraft.item.Items
 import org.spongepowered.asm.mixin.Mixin
 import org.spongepowered.asm.mixin.Shadow
 import org.spongepowered.asm.mixin.injection.At
 import org.spongepowered.asm.mixin.injection.Inject
-import org.spongepowered.asm.mixin.injection.callback.CallbackInfo
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable
-import stackabletools.CustomLogger
 import stackabletools.StackableToolsUtils
 import stackabletools.config.ConfigManager
 
@@ -43,7 +38,8 @@ abstract class InventoryMixin {
         if (!StackableToolsUtils.isStackableItem(stack)) return
 
         // RULE: We do not stack damaged items to avoid loss of durability data or complex merges
-        if (stack.isDamaged && (stack.item is ArmorItem || stack.item is SwordItem || stack.item is TridentItem || stack.item === Items.ELYTRA)) {
+        val isDamageable = stack.get(DataComponentTypes.DAMAGE) != null || stack.get(DataComponentTypes.MAX_DAMAGE) != null
+        if (stack.isDamaged && isDamageable) {
             return
         }
 
