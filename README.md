@@ -6,7 +6,7 @@
 [![Modrinth Downloads](https://img.shields.io/modrinth/dt/KrqAq3Cj?logo=modrinth&style=for-the-badge)](https://modrinth.com/mod/stackabletools)
 [![CurseForge Downloads](https://img.shields.io/curseforge/dt/1356234?logo=curseforge&style=for-the-badge)](https://www.curseforge.com/minecraft/mc-mods/stackabletools)
 [![Used in 0 modpacks on Modpack Index](https://www.modpackindex.com/badge/mod/87191/stackabletools/modpacks.svg?style=large)](https://www.modpackindex.com/modpacks?mods[]=87191)
-[![Supports Minecraft 1.20 – 26.1.2](https://www.modpackindex.com/badge/mod/87191/stackabletools/version.svg?style=large)](https://www.modpackindex.com/modpacks?mods[]=87191)
+[![Supports Minecraft 1.20 – 26.3](https://www.modpackindex.com/badge/mod/87191/stackabletools/version.svg?style=large)](https://www.modpackindex.com/modpacks?mods[]=87191)
 [![Updated 4mo ago](https://www.modpackindex.com/badge/mod/87191/stackabletools/updated.svg?style=large)](https://www.modpackindex.com/modpacks?mods[]=87191)
 
 
@@ -30,7 +30,7 @@
 | 1.21.0 – 1.21.3 | ✅ | ❌ |
 | 1.21.4 | ✅ | ✅ |
 | 1.21.5 – 1.21.11 | ✅ | ❌ |
-| 26.1 – 26.1.2 | ✅ | ❌ |
+| 26.1 – 26.3 | ✅ | ❌ |
 
 ## Main Features
 - **Stackable Tools**: Swords, pickaxes, shovels, axes, and more are now stackable!

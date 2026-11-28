@@ -28,7 +28,7 @@
 | 1.21.0 – 1.21.3 | ✅ | ❌ |
 | 1.21.4 | ✅ | ✅ |
 | 1.21.5 – 1.21.11 | ✅ | ❌ |
-| 26.1 – 26.1.2 | ✅ | ❌ |
+| 26.1 – 26.3 | ✅ | ❌ |
 
 ## Fonctionnalités principales
 - **Outils empilables** : Épées, pioches, pelles, haches et plus sont désormais empilables !
