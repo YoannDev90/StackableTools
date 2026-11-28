@@ -2,7 +2,7 @@ package stackabletools
 
 import java.lang.reflect.Method
 
-import net.minecraft.test.GameTest
+import net.fabricmc.fabric.api.gametest.v1.GameTest
 import net.minecraft.test.TestContext
 import net.minecraft.item.ItemStack
 import net.minecraft.item.Items
@@ -10,13 +10,13 @@ import net.minecraft.entity.player.PlayerEntity
 import net.minecraft.entity.player.PlayerInventory
 import net.minecraft.entity.EquipmentSlot
 
-import net.fabricmc.fabric.api.gametest.v1.FabricGameTest
+import net.fabricmc.fabric.api.gametest.v1.CustomTestMethodInvoker
 import stackabletools.config.ConfigManager
 import stackabletools.StackableToolsUtils
 
-public class StackableToolsMixinGameTest : FabricGameTest {
+public class StackableToolsMixinGameTest : CustomTestMethodInvoker {
 
-	@GameTest(templateName = "fabric-gametest-api-v1:empty")
+	@GameTest(structure = "fabric-gametest-api-v1:empty")
 	public fun testArmorItemMixinMaxStackSize(context: TestContext) {
 		val helmet = ItemStack(Items.DIAMOND_HELMET, 1)
 		val maxCount = helmet.maxCount
@@ -29,7 +29,7 @@ public class StackableToolsMixinGameTest : FabricGameTest {
 		}
 	}
 
-	@GameTest(templateName = "fabric-gametest-api-v1:empty")
+	@GameTest(structure = "fabric-gametest-api-v1:empty")
 	public fun testElytraItemMixinMaxStackSize(context: TestContext) {
 		val elytra = ItemStack(Items.ELYTRA, 1)
 		val maxCount = elytra.maxCount
@@ -42,7 +42,7 @@ public class StackableToolsMixinGameTest : FabricGameTest {
 		}
 	}
 
-	@GameTest(templateName = "fabric-gametest-api-v1:empty")
+	@GameTest(structure = "fabric-gametest-api-v1:empty")
 	public fun testArmorItemMixinMultipleTypes(context: TestContext) {
 		val helmet = ItemStack(Items.DIAMOND_HELMET, 1)
 		val chestplate = ItemStack(Items.DIAMOND_CHESTPLATE, 1)
@@ -62,7 +62,7 @@ public class StackableToolsMixinGameTest : FabricGameTest {
 		}
 	}
 
-	@GameTest(templateName = "fabric-gametest-api-v1:empty")
+	@GameTest(structure = "fabric-gametest-api-v1:empty")
 	public fun testItemStackMixinToolSeparation(context: TestContext) {
 		val stack = ItemStack(Items.DIAMOND_PICKAXE, 5)
 
@@ -73,7 +73,7 @@ public class StackableToolsMixinGameTest : FabricGameTest {
 		}
 	}
 
-	@GameTest(templateName = "fabric-gametest-api-v1:empty")
+	@GameTest(structure = "fabric-gametest-api-v1:empty")
 	public fun testItemStackMixinPreventsDamageSeparation(context: TestContext) {
 		val pickaxe = ItemStack(Items.DIAMOND_PICKAXE, 1)
 		pickaxe.damage = 10
@@ -85,7 +85,7 @@ public class StackableToolsMixinGameTest : FabricGameTest {
 		}
 	}
 
-	@GameTest(templateName = "fabric-gametest-api-v1:empty")
+	@GameTest(structure = "fabric-gametest-api-v1:empty")
 	public fun testArmorSlotMixinRejectsStacks(context: TestContext) {
 		val helmet = ItemStack(Items.DIAMOND_HELMET, 5)
 
@@ -96,7 +96,7 @@ public class StackableToolsMixinGameTest : FabricGameTest {
 		}
 	}
 
-	@GameTest(templateName = "fabric-gametest-api-v1:empty")
+	@GameTest(structure = "fabric-gametest-api-v1:empty")
 	public fun testScreenHandlerMixinDetectsStackableItems(context: TestContext) {
 		val sword1 = ItemStack(Items.DIAMOND_SWORD, 1)
 		val sword2 = ItemStack(Items.DIAMOND_SWORD, 1)
@@ -108,7 +108,7 @@ public class StackableToolsMixinGameTest : FabricGameTest {
 		}
 	}
 
-	@GameTest(templateName = "fabric-gametest-api-v1:empty")
+	@GameTest(structure = "fabric-gametest-api-v1:empty")
 	public fun testInventoryMixinStackMerging(context: TestContext) {
 		val pickaxe1 = ItemStack(Items.DIAMOND_PICKAXE, 1)
 		val pickaxe2 = ItemStack(Items.DIAMOND_PICKAXE, 1)
@@ -124,19 +124,19 @@ public class StackableToolsMixinGameTest : FabricGameTest {
 		}
 	}
 
-	@GameTest(templateName = "fabric-gametest-api-v1:empty")
+	@GameTest(structure = "fabric-gametest-api-v1:empty")
 	public fun testArmorItemMixinDoesNotAffectTools(context: TestContext) {
 		val pickaxe = ItemStack(Items.DIAMOND_PICKAXE, 1)
 		val maxToolStackSize = ConfigManager.getConfig().stacking.maxToolStackSize.toInt()
 
-		if (pickaxe.maxCount == maxToolStackSize) {
+		if (StackableToolsUtils.maxStackFor(pickaxe, ConfigManager.getConfig().stacking) == maxToolStackSize) {
 			context.complete()
 		} else {
-			context.throwGameTestException("Tool max stack size should be $maxToolStackSize, got ${pickaxe.maxCount}")
+			context.throwGameTestException("Tool max stack size should be $maxToolStackSize, got ${StackableToolsUtils.maxStackFor(pickaxe, ConfigManager.getConfig().stacking)}")
 		}
 	}
 
-	@GameTest(templateName = "fabric-gametest-api-v1:empty")
+	@GameTest(structure = "fabric-gametest-api-v1:empty")
 	public fun testItemStackMixinNoInfiniteRecursion(context: TestContext) {
 		val stack = ItemStack(Items.DIAMOND_PICKAXE, 3)
 		stack.damage = 0
@@ -148,7 +148,7 @@ public class StackableToolsMixinGameTest : FabricGameTest {
 		}
 	}
 
-	@GameTest(templateName = "fabric-gametest-api-v1:empty")
+	@GameTest(structure = "fabric-gametest-api-v1:empty")
 	public fun testArmorSlotMixinMultipleArmorTypes(context: TestContext) {
 		val helmet = ItemStack(Items.DIAMOND_HELMET, 1)
 		val chestplate = ItemStack(Items.DIAMOND_CHESTPLATE, 1)
@@ -163,7 +163,7 @@ public class StackableToolsMixinGameTest : FabricGameTest {
 		}
 	}
 
-	@GameTest(templateName = "fabric-gametest-api-v1:empty")
+	@GameTest(structure = "fabric-gametest-api-v1:empty")
 	public fun testInventoryMixinRespectsCategoryMaxStackSize(context: TestContext) {
 		val config = ConfigManager.getConfig().stacking
 
@@ -178,7 +178,7 @@ public class StackableToolsMixinGameTest : FabricGameTest {
 		}
 	}
 
-	@GameTest(templateName = "fabric-gametest-api-v1:empty")
+	@GameTest(structure = "fabric-gametest-api-v1:empty")
 	public fun testScreenHandlerMixinRejectsIncompatible(context: TestContext) {
 		val pickaxe = ItemStack(Items.DIAMOND_PICKAXE, 1)
 		val axe = ItemStack(Items.DIAMOND_AXE, 1)
@@ -192,7 +192,7 @@ public class StackableToolsMixinGameTest : FabricGameTest {
 		}
 	}
 
-	@GameTest(templateName = "fabric-gametest-api-v1:empty")
+	@GameTest(structure = "fabric-gametest-api-v1:empty")
 	public fun testItemStackMixinOnlyAffectsTools(context: TestContext) {
 		val potion = ItemStack(Items.POTION, 5)
 
@@ -203,13 +203,13 @@ public class StackableToolsMixinGameTest : FabricGameTest {
 		}
 	}
 
-	@GameTest(templateName = "fabric-gametest-api-v1:empty")
+	@GameTest(structure = "fabric-gametest-api-v1:empty")
 	public fun testCombinedMixinBehavior(context: TestContext) {
 		val config = ConfigManager.getConfig().stacking
 		val pickaxe = ItemStack(Items.DIAMOND_PICKAXE, 1)
 
 		val isStackable = StackableToolsUtils.isStackableItem(pickaxe)
-		val hasCustomMax = pickaxe.maxCount == config.maxToolStackSize.toInt()
+		val hasCustomMax = StackableToolsUtils.maxStackFor(pickaxe, config) == config.maxToolStackSize.toInt()
 		val configEnabled = config.enable
 
 		if (isStackable && hasCustomMax && configEnabled) {
