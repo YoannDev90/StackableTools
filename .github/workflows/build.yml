@@ -35,6 +35,7 @@ jobs:
 
       - name: Build all versions
         run: |
+          rm -rf dist
           mkdir -p dist
           VERSION="${{ steps.mod_info.outputs.mod_version }}"
 

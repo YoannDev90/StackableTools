@@ -112,6 +112,7 @@ jobs:
 
       - name: Collect JARs
         run: |
+          rm -rf dist
           mkdir -p dist
           find dist-jars -name "*.jar" -exec cp {} dist/ \;
           echo "Collected JARs:"

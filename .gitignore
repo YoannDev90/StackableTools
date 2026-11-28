@@ -50,3 +50,6 @@ replay_*.log
 local.properties
 # Full gradle folder, to avoid pushing binaries and auto-generated config files
 gradle
+
+# Build/release output
+dist/
