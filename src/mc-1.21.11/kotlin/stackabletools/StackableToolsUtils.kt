@@ -24,10 +24,14 @@ object StackableToolsUtils {
     )
 
     private fun areComponentsEquivalent(a: ItemStack, b: ItemStack): Boolean {
-        val filteredA = a.getComponents().filtered { type -> type !in cosmetics }
-        val filteredB = b.getComponents().filtered { type -> type !in cosmetics }
+        val typesA = a.getComponents().types.filter { it !in cosmetics }.toSet()
+        val typesB = b.getComponents().types.filter { it !in cosmetics }.toSet()
+        if (typesA != typesB) return false
 
-        return filteredA == filteredB
+        for (type in typesA) {
+            if (a.get(type) != b.get(type)) return false
+        }
+        return true
     }
 
     fun canStackItems(a: ItemStack, b: ItemStack): Boolean {
