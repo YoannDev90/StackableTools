@@ -1,209 +1,70 @@
 # StackableTools Game Tests
 
-This directory contains automated game tests for the StackableTools mod using Fabric's Game Test Framework.
+This directory contains the shared test mod metadata and documentation for the server-side Fabric game tests.
 
-## Current Status
+## Status
 
-⚠️ **Tests Created**: Both server and mixin tests are fully implemented  
-⚠️ **Compilation Issue**: Game test framework classes not resolving in compile phase  
-⚠️ **Build Status**: Main build succeeds (tests disabled for now)
+- Server game tests are implemented for every non-26.x entry in `versions.json`.
+- 1.20–1.21.4: 29 tests per version.
+- 1.21.5–1.21.11: 30 tests per version.
+- 26.x: build-only; no game tests yet.
+- `./gradlew build` does **not** run game tests. Use `./gradlew runGameTest` with `-PenableGameTests=true`.
 
-## Overview
+## Layout
 
-Game tests are automated tests that run within the Minecraft game environment, allowing comprehensive testing of:
-- Server-side logic (item stacking rules)
-- Client-side behavior (inventory UI interactions)
-- Integration between mod features
+- `src/mc-<mcVersion>/gametest/kotlin/stackabletools/` — version-specific test sources.
+- `src/gametest/resources/fabric.mod.json` — shared test mod metadata.
+- `StackableToolsGameTest.kt` — stacking and configuration logic (14 tests).
+- `StackableToolsMixinGameTest.kt` — mixin behavior (15 tests).
 
-## Test Structure
+## Running
 
-### Server-Side Tests (`StackableToolsGameTest.kt`)
-
-Tests for core stacking logic:
-
-- **Identical Items**: Verify two fresh items of the same type can stack
-- **Damaged Tools**: Confirm damaged tools cannot stack with undamaged ones
-- **Different Items**: Ensure different item types cannot stack together
-- **Empty Stacks**: Verify empty stacks cannot participate in stacking
-- **Category Detection**: Test that items are correctly identified as stackable based on active categories
-- **Item Types**: Tests for tools, potions, enchanted books, weapons, armor, and elytra
-- **Non-Stackable Items**: Confirm regular items (dirt, etc.) remain unstackable
-
-### Mixin-Specific Tests (`StackableToolsMixinGameTest.kt`)
-
-Tests for behavior injected by Mixins into Minecraft's core classes:
-
-#### ArmorItemMixin
-- **testArmorItemMixinMaxStackSize**: Armor pieces return correct max stack size
-- **testArmorItemMixinMultipleTypes**: All armor types respect configured limits
-- **testArmorItemMixinDoesNotAffectTools**: Tools use their own stack size limits
-
-#### ElytraItemMixin
-- **testElytraItemMixinMaxStackSize**: Elytra returns correct max stack size
-
-#### ItemStackMixin (Damage Behavior)
-- **testItemStackMixinToolSeparation**: Fresh stacked tools detect separation scenario
-- **testItemStackMixinPreventsDamageSeparation**: Already-damaged tools skip separation
-- **testItemStackMixinNoInfiniteRecursion**: Re-entry guard prevents stack overflow
-- **testItemStackMixinOnlyAffectsTools**: Only tool-type items trigger separation
-
-#### ArmorSlotMixin
-- **testArmorSlotMixinRejectsStacks**: Equipment slots limit to 1 item
-- **testArmorSlotMixinMultipleArmorTypes**: All armor types handled correctly
-
-#### ScreenHandlerMixin
-- **testScreenHandlerMixinDetectsStackableItems**: Inventory click detection works
-- **testScreenHandlerMixinRejectsIncompatible**: Incompatible items don't merge
-
-#### InventoryMixin
-- **testInventoryMixinStackMerging**: Stack merge logic activates
-- **testInventoryMixinRespectsCategoryMaxStackSize**: Max sizes enforced per category
-
-#### Combined Behavior
-- **testCombinedMixinBehavior**: All mixins work together correctly
-
-### Client-Side Tests (`StackableToolsClientGameTest.kt`)
-
-Tests for client-side inventory and UI behavior:
-
-- **Client Recognition**: Verify client correctly identifies stackable items
-- **Damaged Tool Rejection**: Confirm client rejects stacking damaged tools
-- **Multiple Item Types**: Test handling of various stackable item types simultaneously
-- **Client-Server Consistency**: Ensure client and server use identical stacking logic
-- **Armor Handling**: Test armor piece recognition and rejection of mixed armor types
-- **Empty Slots**: Verify correct handling of empty inventory slots
-- **Non-Stackable Items**: Confirm non-stackable items are rejected
-
-## Running Tests
-
-### Run Server Game Tests
+Example for 1.21.11:
 
 ```bash
-./gradlew build
+./gradlew runGameTest \
+  -PmcVersion=1.21.11 \
+  -Pminecraft_version=1.21.11 \
+  -Pyarn_mappings=1.21.11+build.6 \
+  -Pfabric_api_version=0.141.4+1.21.11 \
+  -PenableGameTests=true
 ```
 
-Server game tests run automatically during the build process.
-
-### Run Client Game Tests
+Example for 1.20.1:
 
 ```bash
-./gradlew runClientGameTest
+./gradlew runGameTest \
+  -PmcVersion=1.20-1.20.3 \
+  -Pminecraft_version=1.20.1 \
+  -Pyarn_mappings=1.20.1+build.10 \
+  -Pfabric_api_version=0.92.9+1.20.1 \
+  -Ploader_version=0.18.5 \
+  -PenableGameTests=true
 ```
 
-### Run Specific Test
+The version values come from `versions.json`.
 
-To run a specific test, use:
+## CI
 
-```bash
-./gradlew gametest --tests=*TestClassName*
-```
+- `.github/workflows/gametest.yml` runs every non-26.x matrix entry on push and pull request.
+- `.github/workflows/release.yml` can run the same tests with `run-tests: true`.
+- 26.x entries are skipped by both.
 
-## CI/CD Integration
+## API differences
 
-Game tests can be integrated into GitHub Actions workflows:
+- **1.20–1.21.4**: `net.fabricmc.fabric.api.gametest.v1.FabricGameTest` with `net.minecraft.test.GameTest` and `templateName`.
+- **1.21.5–1.21.8**: Fabric GameTest 3.x (`net.fabricmc.fabric.api.gametest.v1.GameTest`, `CustomTestMethodInvoker`, `structure`). `throwGameTestException` only accepts `Text`, so `GameTestSupport.kt` adds a `String` adapter using `Text.literal`.
+- **1.21.9+**: same 3.x API, but `throwGameTestException(String)` is available directly.
 
-### Server Tests
-Server tests run automatically with the standard build job.
+## Adding tests
 
-### Client Tests
-Add to your GitHub Actions workflow:
-
-```yaml
-client_game_test:
-  runs-on: ubuntu-24.04
-  steps:
-    - uses: actions/checkout@v4
-    - uses: actions/setup-java@v4
-      with:
-        distribution: temurin
-        java-version: 21
-    - run: ./gradlew runProductionClientGameTest
-    - if: always()
-      uses: actions/upload-artifact@v4
-      with:
-        path: build/run/clientGameTest/screenshots
-```
-
-## Test Coverage
-
-The test suite covers:
-
-1. **Stacking Rules**: Core logic for determining if items can stack
-2. **Item Categories**: Tests for all stackable item categories
-3. **Damage Handling**: Verification that damaged items follow stacking rules
-4. **Configuration**: Tests ensure config affects stacking behavior
-5. **Edge Cases**: Empty stacks, mixed types, and non-stackable items
-6. **Mixin Injection**: Behavior added to Minecraft classes:
-   - Item max stack size overrides (ArmorItemMixin, ElytraItemMixin)
-   - Tool damage separation logic (ItemStackMixin)
-   - Inventory merge behavior (InventoryMixin)
-   - Armor slot restrictions (ArmorSlotMixin)
-   - Screen handler click handling (ScreenHandlerMixin)
-7. **Integration**: Combined mixin behavior and cross-feature interaction
-
-## Architecture
-
-Tests follow Fabric's `CustomTestMethodInvoker` pattern:
-
-- Each test is a method annotated with `@GameTest`
-- Tests receive a `GameTestHelper` for assertions and context manipulation
-- `invokeTestMethod()` prepares the test environment (loads config)
-- Tests succeed when `context.succeed()` is called, fail when `context.fail()` is called
-
-## Test Assertions
-
-Tests use `GameTestHelper` methods:
-
-- `context.succeed()` - Mark test as passed
-- `context.fail(message)` - Mark test as failed with message
-- `context.setBlock()` - Modify world blocks (if needed)
-- `context.assertBlockPresent()` - Check block presence (if needed)
-
-## Adding New Tests
-
-To add a new test:
-
-1. Create a method in `StackableToolsGameTest` or `StackableToolsClientGameTest`
-2. Annotate with `@GameTest`
-3. Accept `GameTestHelper` as parameter
-4. Use assertions and `context.succeed()` or `context.fail()`
-
-Example:
-
-```kotlin
-@GameTest
-public fun testMyFeature(context: GameTestHelper) {
-    val item = ItemStack(Items.DIAMOND_PICKAXE, 1)
-    
-    if (StackableToolsUtils.isStackableItem(item)) {
-        context.succeed()
-    } else {
-        context.fail("Item should be stackable")
-    }
-}
-```
+- Add the test to the version group's `StackableToolsGameTest.kt` or `StackableToolsMixinGameTest.kt`.
+- Use `@GameTest(structure = "fabric-gametest-api-v1:empty")` for 3.x, or `@GameTest(templateName = ...)` for older versions.
+- Call `context.complete()` on success and `context.throwGameTestException(...)` on failure.
+- `invokeTestMethod` loads the configuration before each test.
 
 ## Troubleshooting
 
-### Tests not running
-- Verify `fabric.mod.json` in `src/gametest/resources/` exists
-- Check that entry points reference correct test class names
-- Ensure Kotlin adapter is specified: `"adapter": "kotlin"`
-
-### Client tests fail on GitHub Actions
-- Add JVM arg: `-Dfabric.client.gametest.disableNetworkSynchronizer=true`
-- Install XVFB for headless rendering: `apt install xvfb`
-
-### Configuration not loaded in tests
-- Tests automatically call `ConfigManager.loadConfig()` in `invokeTestMethod()`
-- Ensure config file exists at `config/stackabletools.toml`
-
-## Future Enhancements
-
-Potential tests to add:
-
-- Mixin behavior validation (inventory handling)
-- Max stack size enforcement
-- Configuration hot-reload during gameplay
-- Performance benchmarks for cache invalidation
-- Network synchronization tests (multiplayer)
+- **`runGameTest` task not found**: pass `-PenableGameTests=true`.
+- **Test mod rejected because of the loader**: the version's `loader_version` must satisfy `fabricloader` in `src/gametest/resources/fabric.mod.json` (currently `>=0.18.5`; 1.20–1.20.3 use `0.18.5`).
+- **1.21.5 error about `Text`**: use the existing `GameTestSupport.kt` adapter or wrap messages with `Text.literal`.

@@ -32,6 +32,8 @@
 | 1.21.5 – 1.21.11 | ✅ | ❌ |
 | 26.1 – 26.3 | ✅ | ❌ |
 
+Automated server game tests run in CI for 1.20–1.21.11 (see `.github/workflows/gametest.yml`); 26.x is build-only.
+
 ## Main Features
 - **Stackable Tools**: Swords, pickaxes, shovels, axes, and more are now stackable!
 - **Potions Support**: Stack your potions (up to 16 by default).

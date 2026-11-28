@@ -30,6 +30,8 @@
 | 1.21.5 – 1.21.11 | ✅ | ❌ |
 | 26.1 – 26.3 | ✅ | ❌ |
 
+Les gametests serveur automatisés tournent en CI pour 1.20–1.21.11 (voir `.github/workflows/gametest.yml`) ; les versions 26.x sont validées par build uniquement.
+
 ## Fonctionnalités principales
 - **Outils empilables** : Épées, pioches, pelles, haches et plus sont désormais empilables !
 - **Support des potions** : Empilez vos potions (jusqu'à 16 par défaut).
