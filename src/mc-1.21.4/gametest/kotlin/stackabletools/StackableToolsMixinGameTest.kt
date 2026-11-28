@@ -175,10 +175,10 @@ public class StackableToolsMixinGameTest : FabricGameTest {
 		val maxToolStackSize = ConfigManager.getConfig().stacking.maxToolStackSize.toInt()
 		
 		// Pickaxe should use tool stack size, not armor stack size
-		if (pickaxe.maxCount == maxToolStackSize) {
+		if (StackableToolsUtils.maxStackFor(pickaxe, ConfigManager.getConfig().stacking) == maxToolStackSize) {
 			context.complete()
 		} else {
-			context.throwGameTestException("Tool max stack size should be $maxToolStackSize, got ${pickaxe.maxCount}")
+			context.throwGameTestException("Tool max stack size should be $maxToolStackSize, got ${StackableToolsUtils.maxStackFor(pickaxe, ConfigManager.getConfig().stacking)}")
 		}
 	}
 
@@ -282,11 +282,11 @@ public class StackableToolsMixinGameTest : FabricGameTest {
 		
 		// Verify all mixin components are active:
 		// 1. Item is stackable (utils check)
-		// 2. Max stack size is custom (ArmorItemMixin/other item mixins)
+		// 2. Effective max stack size is custom (slot/insertion mixins)
 		// 3. Can be merged (InventoryMixin logic)
 		
 		val isStackable = StackableToolsUtils.isStackableItem(pickaxe)
-		val hasCustomMax = pickaxe.maxCount == config.maxToolStackSize.toInt()
+		val hasCustomMax = StackableToolsUtils.maxStackFor(pickaxe, config) == config.maxToolStackSize.toInt()
 		val configEnabled = config.enable
 		
 		if (isStackable && hasCustomMax && configEnabled) {

@@ -129,10 +129,10 @@ public class StackableToolsMixinGameTest : FabricGameTest {
 		val pickaxe = ItemStack(Items.DIAMOND_PICKAXE, 1)
 		val maxToolStackSize = ConfigManager.getConfig().stacking.maxToolStackSize.toInt()
 
-		if (pickaxe.maxCount == maxToolStackSize) {
+		if (StackableToolsUtils.maxStackFor(pickaxe, ConfigManager.getConfig().stacking) == maxToolStackSize) {
 			context.complete()
 		} else {
-			context.throwGameTestException("Tool max stack size should be $maxToolStackSize, got ${pickaxe.maxCount}")
+			context.throwGameTestException("Tool max stack size should be $maxToolStackSize, got ${StackableToolsUtils.maxStackFor(pickaxe, ConfigManager.getConfig().stacking)}")
 		}
 	}
 
@@ -209,7 +209,7 @@ public class StackableToolsMixinGameTest : FabricGameTest {
 		val pickaxe = ItemStack(Items.DIAMOND_PICKAXE, 1)
 
 		val isStackable = StackableToolsUtils.isStackableItem(pickaxe)
-		val hasCustomMax = pickaxe.maxCount == config.maxToolStackSize.toInt()
+		val hasCustomMax = StackableToolsUtils.maxStackFor(pickaxe, config) == config.maxToolStackSize.toInt()
 		val configEnabled = config.enable
 
 		if (isStackable && hasCustomMax && configEnabled) {

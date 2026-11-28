@@ -42,14 +42,19 @@ public class StackableToolsGameTest : FabricGameTest {
 	public fun testDamagedToolsCannotStack(context: TestContext) {
 		val pickaxe1 = ItemStack(Items.DIAMOND_PICKAXE, 1)
 		val pickaxe2 = ItemStack(Items.DIAMOND_PICKAXE, 1)
-		
-		// Damage second pickaxe
+		val pickaxe3 = ItemStack(Items.DIAMOND_PICKAXE, 1)
+
+		// Damage two pickaxes to the same durability value
 		pickaxe2.damage = 5
-		
-		if (!StackableToolsUtils.canStackItems(pickaxe1, pickaxe2)) {
+		pickaxe3.damage = 5
+
+		val freshVsDamaged = !StackableToolsUtils.canStackItems(pickaxe1, pickaxe2)
+		val sameDamage = !StackableToolsUtils.canStackItems(pickaxe2, pickaxe3)
+
+		if (freshVsDamaged && sameDamage) {
 			context.complete()
 		} else {
-			context.throwGameTestException("Damaged and undamaged tools should not be stackable")
+			context.throwGameTestException("Damaged tools must never stack, including equal-damage stacks")
 		}
 	}
 
