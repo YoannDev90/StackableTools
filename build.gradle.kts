@@ -1,6 +1,7 @@
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 plugins {
+    // -PmcVersion is mirrored to a system property by settings.gradle.kts.
     id(
         if ((System.getProperty("mcVersion") ?: "1.21.4").startsWith("26"))
             "net.fabricmc.fabric-loom"
