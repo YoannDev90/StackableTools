@@ -40,15 +40,7 @@ abstract class ArmorSlotMixin {
         if (stack.isEmpty || !StackableToolsUtils.isStackableItem(stack)) return
 
         val cfg = ConfigManager.getConfig().stacking
-        val maxStack = when (stack.item) {
-            is SwordItem, is TridentItem -> cfg.maxWeaponsStackSize
-            is ToolItem -> cfg.maxToolStackSize
-            is PotionItem -> cfg.maxPotionStackSize
-            is EnchantedBookItem -> cfg.maxEnchantedBooksStackSize
-            is ElytraItem -> cfg.maxElytraStackSize
-            is ArmorItem -> cfg.maxArmorPieceStackSize
-            else -> cfg.maxStackSize
-        }.toInt().coerceAtLeast(1)
+        val maxStack = StackableToolsUtils.maxStackFor(stack, cfg)
 
         cir.returnValue = maxStack
         cir.cancel()

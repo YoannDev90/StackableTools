@@ -28,3 +28,10 @@ active_categories = ["tools", "potions", "armors", "enchant_book", "weapons", "e
 excluded_item_ids = []
 # Item IDs à rendre empilables manuellement
 manual_item_ids = []
+
+# Surcharges par item ou par tag, prioritaires sur les catégories.
+# La valeur 0 désactive l'empilement. Les tags commencent par "#".
+# Exemples :
+# "minecraft:diamond_pickaxe" = 2
+# "#minecraft:swords" = 4
+[stacking.overrides]

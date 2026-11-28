@@ -37,7 +37,8 @@ data class StackableToolsConfig(
             StackingCategory.ELYTRA
         ),
         var excludedItemIds: List<String> = listOf(),
-        var manualStackableItemIds: List<String> = listOf()
+        var manualStackableItemIds: List<String> = listOf(),
+        var overrides: Map<String, Long> = emptyMap()
     )
 
     companion object {

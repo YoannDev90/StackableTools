@@ -6,9 +6,11 @@
     "ArmorItemMixin",
     "ArmorSlotMixin",
     "ElytraItemMixin",
+    "InputSlotSplitMixin",
     "InventoryMixin",
     "ItemStackMixin",
-    "ScreenHandlerMixin"
+    "ScreenHandlerMixin",
+    "TooltipMixin"
   ],
   "injectors": {
     "defaultRequire": 1

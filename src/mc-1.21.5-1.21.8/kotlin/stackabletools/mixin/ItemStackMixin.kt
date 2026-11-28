@@ -18,8 +18,8 @@ abstract class ItemStackMixin {
     @Unique
     private val isProcessingDamageInternal = ThreadLocal.withInitial { false }
 
-    @Inject(method = ["damage(ILnet/minecraft/entity/LivingEntity;Lnet/minecraft/entity/EquipmentSlot;Lnet/minecraft/item/ItemStack;)V"], at = [At("HEAD")])
-    private fun onDamage(amount: Int, entity: LivingEntity, slot: EquipmentSlot, originalStack: ItemStack, ci: CallbackInfo) {
+    @Inject(method = ["damage(ILnet/minecraft/entity/LivingEntity;Lnet/minecraft/entity/EquipmentSlot;)V"], at = [At("HEAD")])
+    private fun onDamage(amount: Int, entity: LivingEntity, slot: EquipmentSlot, ci: CallbackInfo) {
         if (isProcessingDamageInternal.get()) return
 
         val stack = this as Any as ItemStack

@@ -7,6 +7,11 @@ import net.minecraft.item.PotionItem
 import net.minecraft.item.SwordItem
 import net.minecraft.item.TridentItem
 import net.minecraft.registry.Registries
+import net.minecraft.registry.RegistryKeys
+import net.minecraft.registry.tag.TagKey
+import net.minecraft.util.Identifier
+import net.minecraft.entity.player.PlayerEntity
+import net.minecraft.screen.slot.Slot
 import java.util.concurrent.ConcurrentHashMap
 import net.minecraft.component.DataComponentTypes
 import stackabletools.config.ConfigManager
@@ -17,6 +22,51 @@ object StackableToolsUtils {
 
     private val stackableCache = ConcurrentHashMap<Item, Boolean>()
     private var lastConfigHash = 0
+
+    fun itemIdOf(stack: ItemStack): String = Registries.ITEM.getId(stack.item).toString()
+
+    private fun isInTag(stack: ItemStack, tagId: String): Boolean {
+        val identifier = Identifier.tryParse(tagId.removePrefix("#")) ?: return false
+        return stack.isIn(TagKey.of(RegistryKeys.ITEM, identifier))
+    }
+
+    private fun categoryFor(stack: ItemStack): StackingCategory? = when {
+        stack.item === Items.ELYTRA -> StackingCategory.ELYTRA
+        stack.item is SwordItem || stack.item is TridentItem -> StackingCategory.WEAPONS
+        stack.get(DataComponentTypes.TOOL) != null && stack.item !is SwordItem && stack.item !is TridentItem -> StackingCategory.TOOLS
+        stack.item is ArmorItem -> StackingCategory.ARMORS
+        stack.item is PotionItem -> StackingCategory.POTIONS
+        stack.item === Items.ENCHANTED_BOOK -> StackingCategory.ENCHANTED_BOOKS
+        else -> null
+    }
+
+    fun stackingDecision(stack: ItemStack): StackingDecision {
+        val config = ConfigManager.getConfig()
+        val itemId = itemIdOf(stack)
+        val shortItemId = itemId.substringAfter(':')
+        return StackingRuleEngine.evaluate(
+            itemId,
+            shortItemId,
+            categoryFor(stack),
+            itemId in config.stacking.manualStackableItemIds || shortItemId in config.stacking.manualStackableItemIds,
+            { tag -> isInTag(stack, tag) },
+            config.stacking
+        )
+    }
+
+    fun splitOne(slot: Slot, player: PlayerEntity) {
+        val stack = slot.stack
+        if (stack.isEmpty || stack.count <= 1) return
+        val one = stack.copy()
+        one.count = 1
+        val remainder = stack.copy()
+        remainder.count = stack.count - 1
+        slot.stack = one
+        player.inventory.insertStack(remainder)
+        if (!remainder.isEmpty) {
+            player.dropItem(remainder, false)
+        }
+    }
 
     /**
      * Compares two ItemStack component sets, ignoring cosmetic differences like custom names.
@@ -85,53 +135,25 @@ object StackableToolsUtils {
             lastConfigHash = configHash
         }
 
-        val item = stack.item
-        return stackableCache.getOrPut(item) {
-            computeIsStackable(stack, config, item)
+        val itemId = itemIdOf(stack)
+        return stackableCache.getOrPut(stack.item) {
+            stackingDecision(stack).stackable
         }
     }
 
     /**
-     * Internal logic to compute if an item is stackable.
+     * Returns the configured maximum stack size for the given item stack.
      */
     fun maxStackFor(stack: ItemStack, cfg: stackabletools.config.StackableToolsConfig.StackingConfig): Int {
-        val hasToolComponent = stack.get(DataComponentTypes.TOOL) != null
-
-        return when {
-            stack.item is SwordItem || stack.item is TridentItem -> cfg.maxWeaponsStackSize
-            hasToolComponent && stack.item !is SwordItem && stack.item !is TridentItem -> cfg.maxToolStackSize
-            stack.item is ArmorItem -> cfg.maxArmorPieceStackSize
-            stack.item is PotionItem -> cfg.maxPotionStackSize
-            stack.item === Items.ENCHANTED_BOOK -> cfg.maxEnchantedBooksStackSize
-            stack.item === Items.ELYTRA -> cfg.maxElytraStackSize
-            else -> cfg.maxStackSize
-        }.toInt().coerceAtLeast(1)
-    }
-
-    private fun computeIsStackable(stack: ItemStack, config: stackabletools.config.StackableToolsConfig, item: Item): Boolean {
-        val itemId = Registries.ITEM.getId(item).toString()
+        val itemId = itemIdOf(stack)
         val shortItemId = itemId.substringAfter(':')
-
-        val excluded = config.stacking.excludedItemIds
-        if (itemId in excluded || shortItemId in excluded) return false
-
-        val active = config.stacking.activeCategories
-        val isAll = StackingCategory.ALL in active
-
-        val hasToolComponent = stack.get(DataComponentTypes.TOOL) != null
-
-        when {
-            stack.item is SwordItem || stack.item is TridentItem -> if (isAll || StackingCategory.WEAPONS in active) return true
-            hasToolComponent && stack.item !is SwordItem && stack.item !is TridentItem -> if (isAll || StackingCategory.TOOLS in active) return true
-            stack.item is ArmorItem -> if (isAll || StackingCategory.ARMORS in active) return true
-            stack.item is PotionItem -> if (isAll || StackingCategory.POTIONS in active) return true
-            stack.item === Items.ENCHANTED_BOOK -> if (isAll || StackingCategory.ENCHANTED_BOOKS in active) return true
-            stack.item === Items.ELYTRA -> if (isAll || StackingCategory.ELYTRA in active) return true
-        }
-
-        val manual = config.stacking.manualStackableItemIds
-        if (itemId in manual || shortItemId in manual) return true
-
-        return false
+        return StackingRuleEngine.evaluate(
+            itemId,
+            shortItemId,
+            categoryFor(stack),
+            itemId in cfg.manualStackableItemIds || shortItemId in cfg.manualStackableItemIds,
+            { tag -> isInTag(stack, tag) },
+            cfg
+        ).maxStackSize
     }
 }

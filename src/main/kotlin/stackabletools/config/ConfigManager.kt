@@ -11,7 +11,11 @@ import stackabletools.CustomLogger
  */
 object ConfigManager {
     private const val CONFIG_FILE_PATH = "config/stackabletools.toml"
+    const val MAX_STACK_SIZE = 99L
     private var cachedConfig: StackableToolsConfig? = null
+
+    private fun sanitizeSize(value: Long): Long = value.coerceIn(1L, MAX_STACK_SIZE)
+    private fun sanitizeOverride(value: Long): Long = value.coerceIn(0L, MAX_STACK_SIZE)
 
     /**
      * Retrieves the current configuration (loads if necessary).
@@ -29,6 +33,22 @@ object ConfigManager {
      * Used by the logger so error reporting during a failed load cannot recurse.
      */
     internal fun getCachedConfigOrNull(): StackableToolsConfig? = cachedConfig
+
+    private val overrideKeyPattern = Regex("^#?[a-z0-9_.-]+:[a-z0-9_./-]+$")
+
+    private fun parseOverrides(toml: Toml): Map<String, Long> {
+        val table = toml.getTable("stacking.overrides") ?: return emptyMap()
+        return table.toMap().entries.mapNotNull { (key, raw) ->
+            val normalized = key.trim()
+            if (!overrideKeyPattern.matches(normalized)) return@mapNotNull null
+            val value = when (raw) {
+                is Number -> raw.toLong()
+                is String -> raw.toLongOrNull()
+                else -> null
+            }
+            value?.let { normalized to sanitizeOverride(it) }
+        }.toMap()
+    }
 
     /**
      * Loads the configuration from the file (or creates it by default).
@@ -55,16 +75,17 @@ object ConfigManager {
 
             val stacking = StackableToolsConfig.StackingConfig(
                 enable = toml.getBoolean("stacking.enable", true),
-                maxStackSize = toml.getLong("stacking.max_stack_size", 64L),
-                maxToolStackSize = toml.getLong("stacking.max_tool_stack_size", 8L),
-                maxPotionStackSize = toml.getLong("stacking.max_potion_stack_size", 16L),
-                maxEnchantedBooksStackSize = toml.getLong("stacking.max_enchanted_book_stack_size", 4L),
-                maxWeaponsStackSize = toml.getLong("stacking.max_weapon_stack_size", 1L),
-                maxElytraStackSize = toml.getLong("stacking.max_elytra_stack_size", 1L),
-                maxArmorPieceStackSize = toml.getLong("stacking.max_armor_piece_stack_size", 1L),
+                maxStackSize = sanitizeSize(toml.getLong("stacking.max_stack_size", 64L)),
+                maxToolStackSize = sanitizeSize(toml.getLong("stacking.max_tool_stack_size", 8L)),
+                maxPotionStackSize = sanitizeSize(toml.getLong("stacking.max_potion_stack_size", 16L)),
+                maxEnchantedBooksStackSize = sanitizeSize(toml.getLong("stacking.max_enchanted_book_stack_size", 4L)),
+                maxWeaponsStackSize = sanitizeSize(toml.getLong("stacking.max_weapon_stack_size", 1L)),
+                maxElytraStackSize = sanitizeSize(toml.getLong("stacking.max_elytra_stack_size", 1L)),
+                maxArmorPieceStackSize = sanitizeSize(toml.getLong("stacking.max_armor_piece_stack_size", 1L)),
                 activeCategories = categories,
                 excludedItemIds = toml.getList<String>("stacking.excluded_item_ids")?.filterNotNull() ?: listOf(),
-                manualStackableItemIds = toml.getList<String>("stacking.manual_item_ids")?.filterNotNull() ?: listOf()
+                manualStackableItemIds = toml.getList<String>("stacking.manual_item_ids")?.filterNotNull() ?: listOf(),
+                overrides = parseOverrides(toml)
             )
 
             val config = StackableToolsConfig(logging, stacking, true)
@@ -107,7 +128,8 @@ object ConfigManager {
                     "max_armor_piece_stack_size" to config.stacking.maxArmorPieceStackSize,
                     "active_categories" to config.stacking.activeCategories.map { it.key },
                     "excluded_item_ids" to config.stacking.excludedItemIds,
-                    "manual_item_ids" to config.stacking.manualStackableItemIds
+                    "manual_item_ids" to config.stacking.manualStackableItemIds,
+                    "overrides" to config.stacking.overrides
                 )
             )
             
@@ -125,8 +147,8 @@ object ConfigManager {
         "stacking.max_stack_size" to { c, v -> c.copy(stacking = c.stacking.copy(maxStackSize = v as Long)) },
         "stacking.max_tool_stack_size" to { c, v -> c.copy(stacking = c.stacking.copy(maxToolStackSize = v as Long)) },
         "stacking.max_potion_stack_size" to { c, v -> c.copy(stacking = c.stacking.copy(maxPotionStackSize = v as Long)) },
-        "stacking.max_enchanted_books_stack_size" to { c, v -> c.copy(stacking = c.stacking.copy(maxEnchantedBooksStackSize = v as Long)) },
-        "stacking.max_weapons_stack_size" to { c, v -> c.copy(stacking = c.stacking.copy(maxWeaponsStackSize = v as Long)) },
+        "stacking.max_enchanted_book_stack_size" to { c, v -> c.copy(stacking = c.stacking.copy(maxEnchantedBooksStackSize = v as Long)) },
+        "stacking.max_weapon_stack_size" to { c, v -> c.copy(stacking = c.stacking.copy(maxWeaponsStackSize = v as Long)) },
         "stacking.max_elytra_stack_size" to { c, v -> c.copy(stacking = c.stacking.copy(maxElytraStackSize = v as Long)) },
         "stacking.max_armor_piece_stack_size" to { c, v -> c.copy(stacking = c.stacking.copy(maxArmorPieceStackSize = v as Long)) },
         "stacking.active_categories" to { c, v ->
@@ -148,6 +170,51 @@ object ConfigManager {
         if (updated != current) {
             saveConfig(updated)
         }
+    }
+
+    fun setStackingEnabled(enabled: Boolean): StackableToolsConfig {
+        val current = getConfig()
+        val updated = current.copy(stacking = current.stacking.copy(enable = enabled))
+        saveConfig(updated)
+        return updated
+    }
+
+    fun setCategorySize(category: StackingCategory, value: Long): StackableToolsConfig {
+        val current = getConfig()
+        val size = sanitizeSize(value)
+        val stacking = when (category) {
+            StackingCategory.TOOLS -> current.stacking.copy(maxToolStackSize = size)
+            StackingCategory.POTIONS -> current.stacking.copy(maxPotionStackSize = size)
+            StackingCategory.ENCHANTED_BOOKS -> current.stacking.copy(maxEnchantedBooksStackSize = size)
+            StackingCategory.WEAPONS -> current.stacking.copy(maxWeaponsStackSize = size)
+            StackingCategory.ELYTRA -> current.stacking.copy(maxElytraStackSize = size)
+            StackingCategory.ARMORS -> current.stacking.copy(maxArmorPieceStackSize = size)
+            StackingCategory.ALL -> current.stacking.copy(maxStackSize = size)
+        }
+        val updated = current.copy(stacking = stacking)
+        saveConfig(updated)
+        return updated
+    }
+
+    fun setOverride(key: String, value: Long): StackableToolsConfig {
+        val current = getConfig()
+        val normalized = key.trim()
+        if (normalized.isEmpty()) return current
+        val overrides = current.stacking.overrides.toMutableMap()
+        val size = sanitizeOverride(value)
+        if (size <= 0) overrides.remove(normalized) else overrides[normalized] = size
+        val updated = current.copy(stacking = current.stacking.copy(overrides = overrides))
+        saveConfig(updated)
+        return updated
+    }
+
+    fun removeOverride(key: String): StackableToolsConfig {
+        val current = getConfig()
+        val overrides = current.stacking.overrides.toMutableMap()
+        overrides.remove(key.trim())
+        val updated = current.copy(stacking = current.stacking.copy(overrides = overrides))
+        saveConfig(updated)
+        return updated
     }
 
     /**

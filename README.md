@@ -37,8 +37,45 @@ Automated server game tests run in CI for all supported versions, 1.20–26.3 (s
 - **Potions Support**: Stack your potions (up to 16 by default).
 - **Durability Isolation**: Only the item you are using takes damage. The rest of the stack stays pristine!
 - **Fully Configurable**: Fine-tune stack sizes for each category (Tools, Potions, Enchants).
+- **Per-item and per-tag rules**: Override a single item or an entire item tag, with item rules taking priority over tag rules, and tag rules over categories.
+- **Safe workstation use**: Anvils, enchanting tables, and grindstones consume one item from a stack at a time instead of the whole stack.
 - **Mending Compatible**: Works perfectly with Mending and Unbreaking.
 - **Smart Insertion**: Picked-up items will automatically merge into existing stacks.
+
+## Configuration
+
+Stack sizes are configured in `config/stackabletools.toml`. Category limits apply first; item and tag overrides take priority over them. A value of `0` disables stacking for the matching item or tag.
+
+```toml
+[stacking]
+active_categories = ["tools", "potions", "enchant_book"]
+max_tool_stack_size = 8
+
+[stacking.overrides]
+# Exact item override
+"minecraft:diamond_pickaxe" = 2
+# Tag override; the tag name starts with #
+"#minecraft:swords" = 4
+# Disable stacking for one item
+"minecraft:elytra" = 0
+```
+
+Priority order: `excluded_item_ids` > item override > tag override > active category > `manual_item_ids` > vanilla default. When several tags match, the smallest configured stack size wins.
+
+## Commands
+
+All configuration-changing commands require permission level 2 (gamemasters). The read-only `info` and `list` commands are available to all players. Stack management commands live under `/stackabletools`.
+
+| Command | Description |
+| :--- | :--- |
+| `/stackabletools info` | Show the rule applied to the item in your main hand. |
+| `/stackabletools set <category> <size>` | Set the stack size for `all`, `tools`, `weapons`, `armors`, `potions`, `enchanted_books`, or `elytra`. |
+| `/stackabletools override <item-or-tag> <size>` | Add an item or tag override. Use `#namespace:tag` for tags. |
+| `/stackabletools unset <item-or-tag>` | Remove an override. |
+| `/stackabletools list` | List configured overrides. |
+| `/stackabletools enable <true\|false>` | Enable or disable stacking. |
+| `/stackabletools reload` | Reload the configuration from disk. |
+| `/config-mod` | Open the configuration file in a desktop editor. |
 
 ## Installation (User)
 1.  Download the latest `.jar` from the [Releases](https://github.com/yoanndev90/StackableTools/releases) page.

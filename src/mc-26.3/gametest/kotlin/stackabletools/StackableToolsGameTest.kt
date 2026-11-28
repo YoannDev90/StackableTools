@@ -10,6 +10,8 @@ import net.minecraft.world.item.Items
 import net.fabricmc.fabric.api.gametest.v1.CustomTestMethodInvoker
 import stackabletools.StackableToolsUtils
 import stackabletools.config.ConfigManager
+import stackabletools.config.StackableToolsConfig
+import stackabletools.config.StackingCategory
 
 public class StackableToolsGameTest : CustomTestMethodInvoker {
 
@@ -182,6 +184,135 @@ public class StackableToolsGameTest : CustomTestMethodInvoker {
 			context.fail("Armor with different damage levels should not be stackable")
 		}
 	}
+
+        @GameTest(structure = "fabric-gametest-api-v1:empty")
+        public fun testItemOverrideWinsOverTagAndCategory(context: GameTestHelper) {
+                val cfg = StackableToolsConfig.getDefault().stacking.copy(
+                        overrides = mapOf(
+                                "minecraft:diamond_pickaxe" to 2L,
+                                "#minecraft:tools" to 6L
+                        )
+                )
+                val decision = StackingRuleEngine.evaluate(
+                        "minecraft:diamond_pickaxe",
+                        "diamond_pickaxe",
+                        StackingCategory.TOOLS,
+                        false,
+                        { tag -> tag == "#minecraft:tools" },
+                        cfg
+                )
+                if (decision.source == StackingRuleSource.ITEM_OVERRIDE && decision.maxStackSize == 2) {
+                        context.succeed()
+                } else {
+                        context.fail("Exact item override must win over tags and categories")
+                }
+        }
+
+        @GameTest(structure = "fabric-gametest-api-v1:empty")
+        public fun testTagOverrideUsesLowestMatchingMax(context: GameTestHelper) {
+                val cfg = StackableToolsConfig.getDefault().stacking.copy(
+                        overrides = mapOf(
+                                "#minecraft:tools" to 6L,
+                                "#minecraft:swords" to 4L
+                        )
+                )
+                val decision = StackingRuleEngine.evaluate(
+                        "minecraft:wooden_sword",
+                        "wooden_sword",
+                        StackingCategory.WEAPONS,
+                        false,
+                        { tag -> tag == "#minecraft:tools" || tag == "#minecraft:swords" },
+                        cfg
+                )
+                if (decision.source == StackingRuleSource.TAG_OVERRIDE &&
+                        decision.maxStackSize == 4 &&
+                        decision.matchedRule == "#minecraft:swords") {
+                        context.succeed()
+                } else {
+                        context.fail("The lowest matching tag override must be selected")
+                }
+        }
+
+        @GameTest(structure = "fabric-gametest-api-v1:empty")
+        public fun testExcludedWinsOverOverride(context: GameTestHelper) {
+                val cfg = StackableToolsConfig.getDefault().stacking.copy(
+                        excludedItemIds = listOf("minecraft:diamond_pickaxe"),
+                        overrides = mapOf("minecraft:diamond_pickaxe" to 4L)
+                )
+                val decision = StackingRuleEngine.evaluate(
+                        "minecraft:diamond_pickaxe",
+                        "diamond_pickaxe",
+                        StackingCategory.TOOLS,
+                        false,
+                        { false },
+                        cfg
+                )
+                if (decision.source == StackingRuleSource.EXCLUDED && !decision.stackable) {
+                        context.succeed()
+                } else {
+                        context.fail("Excluded items must ignore overrides")
+                }
+        }
+
+        @GameTest(structure = "fabric-gametest-api-v1:empty")
+        public fun testManualFallbackUsesGlobalMax(context: GameTestHelper) {
+                val cfg = StackableToolsConfig.getDefault().stacking.copy(
+                        activeCategories = emptyList(),
+                        manualStackableItemIds = listOf("minecraft:dirt"),
+                        maxStackSize = 12L
+                )
+                val decision = StackingRuleEngine.evaluate(
+                        "minecraft:dirt",
+                        "dirt",
+                        null,
+                        true,
+                        { false },
+                        cfg
+                )
+                if (decision.source == StackingRuleSource.MANUAL && decision.maxStackSize == 12) {
+                        context.succeed()
+                } else {
+                        context.fail("Manual items must fall back to the global stack size")
+                }
+        }
+
+        @GameTest(structure = "fabric-gametest-api-v1:empty")
+        public fun testDisabledConfigRejectsStacking(context: GameTestHelper) {
+                val cfg = StackableToolsConfig.getDefault().stacking.copy(enable = false)
+                val decision = StackingRuleEngine.evaluate(
+                        "minecraft:diamond_pickaxe",
+                        "diamond_pickaxe",
+                        StackingCategory.TOOLS,
+                        false,
+                        { true },
+                        cfg
+                )
+                if (decision.source == StackingRuleSource.DISABLED && !decision.stackable) {
+                        context.succeed()
+                } else {
+                        context.fail("Disabled stacking must reject all items")
+                }
+        }
+
+        @GameTest(structure = "fabric-gametest-api-v1:empty")
+        public fun testZeroOverrideDisablesItem(context: GameTestHelper) {
+                val cfg = StackableToolsConfig.getDefault().stacking.copy(
+                        overrides = mapOf("minecraft:dirt" to 0L)
+                )
+                val decision = StackingRuleEngine.evaluate(
+                        "minecraft:dirt",
+                        "dirt",
+                        null,
+                        false,
+                        { false },
+                        cfg
+                )
+                if (decision.source == StackingRuleSource.ITEM_OVERRIDE && !decision.stackable) {
+                        context.succeed()
+                } else {
+                        context.fail("A zero item override must disable the item")
+                }
+        }
 
 	override fun invokeTestMethod(context: GameTestHelper, method: Method) {
 		try {
