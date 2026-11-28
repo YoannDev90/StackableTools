@@ -12,8 +12,6 @@
 
 ---
 
-- 🇫🇷 Français : [README_FR.md](README_FR.md)
-- 🇬🇧 English : this file
 
 **StackableTools** is a powerful Minecraft Fabric mod rewritten in Kotlin that makes tools stackable, revolutionizing your inventory management without breaking the game's balance.
 
@@ -32,7 +30,7 @@
 | 1.21.5 – 1.21.11 | ✅ | ❌ |
 | 26.1 – 26.3 | ✅ | ❌ |
 
-Automated server game tests run in CI for 1.20–1.21.11 (see `.github/workflows/gametest.yml`); 26.x is build-only.
+Automated server game tests run in CI for all supported versions, 1.20–26.3 (see `.github/workflows/gametest.yml`).
 
 ## Main Features
 - **Stackable Tools**: Swords, pickaxes, shovels, axes, and more are now stackable!
