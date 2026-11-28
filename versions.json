@@ -32,7 +32,7 @@
       "minecraft_version": "1.20",
       "yarn_mappings": "1.20+build.1",
       "fabric_api_version": "0.82.1+1.20",
-      "loader_version": "0.15.11"
+      "loader_version": "0.18.5"
     },
     {
       "version": "1.20.1",
@@ -40,7 +40,7 @@
       "minecraft_version": "1.20.1",
       "yarn_mappings": "1.20.1+build.10",
       "fabric_api_version": "0.92.9+1.20.1",
-      "loader_version": "0.15.11"
+      "loader_version": "0.18.5"
     },
     {
       "version": "1.20.2",
@@ -48,7 +48,7 @@
       "minecraft_version": "1.20.2",
       "yarn_mappings": "1.20.2+build.4",
       "fabric_api_version": "0.91.6+1.20.2",
-      "loader_version": "0.15.11"
+      "loader_version": "0.18.5"
     },
     {
       "version": "1.20.3",
@@ -56,7 +56,7 @@
       "minecraft_version": "1.20.3",
       "yarn_mappings": "1.20.3+build.1",
       "fabric_api_version": "0.91.1+1.20.3",
-      "loader_version": "0.15.11"
+      "loader_version": "0.18.5"
     },
     {
       "version": "1.20.4",
