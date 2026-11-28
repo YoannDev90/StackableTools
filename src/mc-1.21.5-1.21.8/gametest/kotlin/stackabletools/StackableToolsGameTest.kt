@@ -2,21 +2,21 @@ package stackabletools
 
 import java.lang.reflect.Method
 
-import net.minecraft.test.GameTest
+import net.fabricmc.fabric.api.gametest.v1.GameTest
 import net.minecraft.test.TestContext
 import net.minecraft.item.ItemStack
 import net.minecraft.item.Items
 import net.minecraft.block.Blocks
 
-import net.fabricmc.fabric.api.gametest.v1.FabricGameTest
+import net.fabricmc.fabric.api.gametest.v1.CustomTestMethodInvoker
 import stackabletools.StackableToolsUtils
 import stackabletools.config.ConfigManager
 import stackabletools.config.StackableToolsConfig
 import stackabletools.config.StackingCategory
 
-public class StackableToolsGameTest : FabricGameTest {
+public class StackableToolsGameTest : CustomTestMethodInvoker {
 
-	@GameTest(templateName = "fabric-gametest-api-v1:empty")
+	@GameTest(structure = "fabric-gametest-api-v1:empty")
 	public fun testIdenticalToolsCanStack(context: TestContext) {
 		val pickaxe1 = ItemStack(Items.DIAMOND_PICKAXE, 1)
 		val pickaxe2 = ItemStack(Items.DIAMOND_PICKAXE, 1)
@@ -28,7 +28,7 @@ public class StackableToolsGameTest : FabricGameTest {
 		}
 	}
 
-	@GameTest(templateName = "fabric-gametest-api-v1:empty")
+	@GameTest(structure = "fabric-gametest-api-v1:empty")
 	public fun testDamagedToolsCannotStack(context: TestContext) {
 		val pickaxe1 = ItemStack(Items.DIAMOND_PICKAXE, 1)
 		val pickaxe2 = ItemStack(Items.DIAMOND_PICKAXE, 1)
@@ -48,7 +48,7 @@ public class StackableToolsGameTest : FabricGameTest {
 		}
 	}
 
-	@GameTest(templateName = "fabric-gametest-api-v1:empty")
+	@GameTest(structure = "fabric-gametest-api-v1:empty")
 	public fun testDifferentItemsCannotStack(context: TestContext) {
 		val pickaxe = ItemStack(Items.DIAMOND_PICKAXE, 1)
 		val axe = ItemStack(Items.DIAMOND_AXE, 1)
@@ -60,7 +60,7 @@ public class StackableToolsGameTest : FabricGameTest {
 		}
 	}
 
-	@GameTest(templateName = "fabric-gametest-api-v1:empty")
+	@GameTest(structure = "fabric-gametest-api-v1:empty")
 	public fun testEmptyStacksCannotStack(context: TestContext) {
 		val pickaxe = ItemStack(Items.DIAMOND_PICKAXE, 1)
 		val empty = ItemStack.EMPTY
@@ -72,7 +72,7 @@ public class StackableToolsGameTest : FabricGameTest {
 		}
 	}
 
-	@GameTest(templateName = "fabric-gametest-api-v1:empty")
+	@GameTest(structure = "fabric-gametest-api-v1:empty")
 	public fun testToolsAreStackableWhenCategoryActive(context: TestContext) {
 		val pickaxe = ItemStack(Items.DIAMOND_PICKAXE, 1)
 
@@ -83,7 +83,7 @@ public class StackableToolsGameTest : FabricGameTest {
 		}
 	}
 
-	@GameTest(templateName = "fabric-gametest-api-v1:empty")
+	@GameTest(structure = "fabric-gametest-api-v1:empty")
 	public fun testPotionsAreStackableWhenCategoryActive(context: TestContext) {
 		val potion = ItemStack(Items.POTION, 1)
 
@@ -94,7 +94,7 @@ public class StackableToolsGameTest : FabricGameTest {
 		}
 	}
 
-	@GameTest(templateName = "fabric-gametest-api-v1:empty")
+	@GameTest(structure = "fabric-gametest-api-v1:empty")
 	public fun testEnchantedBooksAreStackable(context: TestContext) {
 		val enchantedBook = ItemStack(Items.ENCHANTED_BOOK, 1)
 
@@ -105,7 +105,7 @@ public class StackableToolsGameTest : FabricGameTest {
 		}
 	}
 
-	@GameTest(templateName = "fabric-gametest-api-v1:empty")
+	@GameTest(structure = "fabric-gametest-api-v1:empty")
 	public fun testWeaponsAreStackableWhenCategoryActive(context: TestContext) {
 		val sword = ItemStack(Items.DIAMOND_SWORD, 1)
 
@@ -116,7 +116,7 @@ public class StackableToolsGameTest : FabricGameTest {
 		}
 	}
 
-	@GameTest(templateName = "fabric-gametest-api-v1:empty")
+	@GameTest(structure = "fabric-gametest-api-v1:empty")
 	public fun testArmorIsStackableWhenCategoryActive(context: TestContext) {
 		val helmet = ItemStack(Items.DIAMOND_HELMET, 1)
 
@@ -127,7 +127,7 @@ public class StackableToolsGameTest : FabricGameTest {
 		}
 	}
 
-	@GameTest(templateName = "fabric-gametest-api-v1:empty")
+	@GameTest(structure = "fabric-gametest-api-v1:empty")
 	public fun testElytraIsStackableWhenCategoryActive(context: TestContext) {
 		val elytra = ItemStack(Items.ELYTRA, 1)
 
@@ -138,7 +138,7 @@ public class StackableToolsGameTest : FabricGameTest {
 		}
 	}
 
-	@GameTest(templateName = "fabric-gametest-api-v1:empty")
+	@GameTest(structure = "fabric-gametest-api-v1:empty")
 	public fun testRegularItemsNotStackable(context: TestContext) {
 		val dirt = ItemStack(Items.DIRT, 1)
 
@@ -149,7 +149,7 @@ public class StackableToolsGameTest : FabricGameTest {
 		}
 	}
 
-	@GameTest(templateName = "fabric-gametest-api-v1:empty")
+	@GameTest(structure = "fabric-gametest-api-v1:empty")
 	public fun testEmptyStackNotStackable(context: TestContext) {
 		val empty = ItemStack.EMPTY
 
@@ -160,7 +160,7 @@ public class StackableToolsGameTest : FabricGameTest {
 		}
 	}
 
-	@GameTest(templateName = "fabric-gametest-api-v1:empty")
+	@GameTest(structure = "fabric-gametest-api-v1:empty")
 	public fun testIdenticalSwordsCanStack(context: TestContext) {
 		val sword1 = ItemStack(Items.DIAMOND_SWORD, 1)
 		val sword2 = ItemStack(Items.DIAMOND_SWORD, 1)
@@ -172,7 +172,7 @@ public class StackableToolsGameTest : FabricGameTest {
 		}
 	}
 
-	@GameTest(templateName = "fabric-gametest-api-v1:empty")
+	@GameTest(structure = "fabric-gametest-api-v1:empty")
 	public fun testDifferentlyDamagedArmorCannotStack(context: TestContext) {
 		val helmet1 = ItemStack(Items.DIAMOND_HELMET, 1)
 		val helmet2 = ItemStack(Items.DIAMOND_HELMET, 1)
