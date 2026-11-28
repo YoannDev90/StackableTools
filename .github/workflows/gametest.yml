@@ -1,0 +1,68 @@
+name: Game Tests
+
+on:
+  push:
+    branches:
+      - dev
+      - main
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: gametests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  setup:
+    runs-on: ubuntu-24.04
+    outputs:
+      matrix: ${{ steps.gen_matrix.outputs.matrix }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Generate gametest matrix
+        id: gen_matrix
+        run: |
+          FILTERED="[]"
+          while read -r entry; do
+            MC_SRC=$(echo "$entry" | jq -r '.mc_src')
+            case "$MC_SRC" in
+              26*) continue ;;
+            esac
+            if [ -d "src/mc-$MC_SRC" ]; then
+              FILTERED=$(echo "$FILTERED" | jq -c ". + [$entry]")
+            fi
+          done < <(jq -c '.versions[] | {version, mc_src: (.mcVersion // .version), mc_ver: .minecraft_version, fabric_api: .fabric_api_version, yarn: (.yarn_mappings // ""), loader: (.loader_version // "")}' versions.json)
+          echo "matrix={\"include\": $FILTERED}" >> "$GITHUB_OUTPUT"
+
+  gametest:
+    needs: setup
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.setup.outputs.matrix) }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          java-version: "25"
+          distribution: "zulu"
+          cache: "gradle"
+
+      - name: Make gradle wrapper executable
+        run: chmod +x ./gradlew
+
+      - name: Run game tests for ${{ matrix.version }}
+        run: |
+          PROPS=(-DmcVersion="${{ matrix.mc_src }}" -PmcVersion="${{ matrix.mc_src }}" -Pminecraft_version="${{ matrix.mc_ver }}" -Pfabric_api_version="${{ matrix.fabric_api }}" -PenableGameTests=true)
+          [ -n "${{ matrix.yarn }}" ] && PROPS+=(-Pyarn_mappings="${{ matrix.yarn }}")
+          [ -n "${{ matrix.loader }}" ] && PROPS+=(-Ploader_version="${{ matrix.loader }}")
+          ./gradlew runGameTest "${PROPS[@]}" --no-daemon --console=plain
