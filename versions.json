@@ -198,5 +198,70 @@
       "fabric_api_version": "0.167.0+26.3",
       "loader_version": "0.20.1"
     }
+  ],
+  "generations": [
+    {
+      "id": "1.20",
+      "source": "gen-1.20",
+      "mc_src": "1.20-1.20.3",
+      "minecraft_version": "1.20",
+      "yarn_mappings": "1.20+build.1",
+      "fabric_api_version": "0.82.1+1.20",
+      "loader_version": "0.18.5",
+      "minecraft_dependency": ">=1.20 <=1.20.6",
+      "versions": [
+        "1.20",
+        "1.20.1",
+        "1.20.2",
+        "1.20.3",
+        "1.20.4",
+        "1.20.5",
+        "1.20.6"
+      ],
+      "version_range": "[1.20,1.21)"
+    },
+    {
+      "id": "1.21",
+      "source": "gen-1.21",
+      "mc_src": "1.21.0-1.21.3",
+      "minecraft_version": "1.21",
+      "yarn_mappings": "1.21+build.9",
+      "fabric_api_version": "0.102.0+1.21",
+      "loader_version": "0.18.5",
+      "minecraft_dependency": ">=1.21 <=1.21.11",
+      "versions": [
+        "1.21.0",
+        "1.21.1",
+        "1.21.2",
+        "1.21.3",
+        "1.21.4",
+        "1.21.5",
+        "1.21.6",
+        "1.21.7",
+        "1.21.8",
+        "1.21.9",
+        "1.21.10",
+        "1.21.11"
+      ],
+      "version_range": "[1.21,1.22)"
+    },
+    {
+      "id": "26",
+      "source": "gen-26",
+      "mc_src": "26.1",
+      "minecraft_version": "26.1",
+      "yarn_mappings": "",
+      "fabric_api_version": "0.145.1+26.1",
+      "loader_version": "0.19.3",
+      "minecraft_dependency": ">=26.1 <=26.3",
+      "versions": [
+        "26.1",
+        "26.1.1",
+        "26.1.2",
+        "26.2",
+        "26.3"
+      ],
+      "version_range": "[26.1,26.4)"
+    }
   ]
 }

@@ -34,54 +34,8 @@ jobs:
       - name: Make gradle wrapper executable
         run: chmod +x ./gradlew
 
-      - name: Read mod version
-        id: mod_info
-        run: echo "mod_version=$(grep '^mod_version' gradle.properties | cut -d= -f2)" >> $GITHUB_OUTPUT
-
-      - name: Build all versions
-        run: |
-          rm -rf dist
-          mkdir -p dist
-          VERSION="${{ steps.mod_info.outputs.mod_version }}"
-
-          while read -r version_data; do
-            VER=$(echo "$version_data" | jq -r '.version')
-            MC_SRC=$(echo "$version_data" | jq -r '.mcVersion // .version')
-            MC_VER=$(echo "$version_data" | jq -r '.minecraft_version')
-            FABRIC_API=$(echo "$version_data" | jq -r '.fabric_api_version')
-            YARN=$(echo "$version_data" | jq -r '.yarn_mappings // empty')
-            LOADER=$(echo "$version_data" | jq -r '.loader_version // empty')
-
-            if [ ! -d "src/mc-${MC_SRC}" ]; then
-              echo "Skipping $VER (no src/mc-${MC_SRC})"
-              continue
-            fi
-
-            echo "Building $VER..."
-            PROP_ARGS=(-DmcVersion="$MC_SRC" -PmcVersion="$MC_SRC" -Pminecraft_version="$MC_VER" -Pfabric_api_version="$FABRIC_API")
-            [ -n "$YARN" ] && PROP_ARGS+=(-Pyarn_mappings="$YARN")
-            [ -n "$LOADER" ] && PROP_ARGS+=(-Ploader_version="$LOADER")
-
-            build_ok=false
-            for attempt in 1 2 3; do
-              if ./gradlew clean build "${PROP_ARGS[@]}" --no-daemon -q > build.log 2>&1; then
-                build_ok=true
-                break
-              fi
-              if ! grep -qE 'Could not (resolve|GET|HEAD|download)|429 Too Many Requests|Connection reset|Read timed out|Temporary failure in name resolution' build.log; then
-                cat build.log
-                exit 1
-              fi
-              echo "Dependency/network failure for $VER on attempt ${attempt}; retrying in $((attempt * 20))s..."
-              sleep $((attempt * 20))
-            done
-            if [ "$build_ok" != true ]; then
-              cat build.log
-              exit 1
-            fi
-
-            cp "build/libs/stackabletools-${VERSION}.jar" "dist/stackabletools-${VERSION}-mc${VER}.jar"
-          done < <(jq -c '.versions[]' versions.json)
+      - name: Build generation JARs
+        run: ./scripts/build-generation-jars.sh
 
       - name: Push artifacts to build branch
         run: |
@@ -91,6 +45,6 @@ jobs:
           git config user.email "github-actions@github.com"
           git checkout -b build
           git add .
-          git commit -m "Build v${{ steps.mod_info.outputs.mod_version }} - $(date +'%Y-%m-%d %H:%M:%S')"
+          git commit -m "Build v$(grep '^mod_version' ../gradle.properties | cut -d= -f2) - $(date +'%Y-%m-%d %H:%M:%S')"
           git remote add origin "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git"
           git push --force-with-lease origin build 2>/dev/null || git push -f origin build

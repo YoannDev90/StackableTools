@@ -29,11 +29,24 @@ jobs:
         run: |
           FILTERED="[]"
           while read -r entry; do
-            MC_SRC=$(echo "$entry" | jq -r '.mc_src')
-            if [ -d "src/mc-$MC_SRC" ]; then
+            SOURCE=$(echo "$entry" | jq -r '.source')
+            if [ -d "src/mc-$SOURCE" ]; then
               FILTERED=$(echo "$FILTERED" | jq -c ". + [$entry]")
             fi
-          done < <(jq -c '.versions[] | {version, mc_src: (.mcVersion // .version), mc_ver: .minecraft_version, fabric_api: .fabric_api_version, yarn: (.yarn_mappings // ""), loader: (.loader_version // "")}' versions.json)
+          done < <(jq -c '.versions[] | {
+            version,
+            mc_src: (.mcVersion // .version),
+            mc_ver: .minecraft_version,
+            fabric_api: .fabric_api_version,
+            yarn: (.yarn_mappings // ""),
+            loader: (.loader_version // ""),
+            source: (
+              if (.version | startswith("1.20")) then "gen-1.20"
+              elif (.version | startswith("1.21")) then "gen-1.21"
+              else "gen-26"
+              end
+            )
+          }' versions.json)
           echo "matrix={\"include\": $FILTERED}" >> "$GITHUB_OUTPUT"
 
   warmup:
@@ -119,7 +132,7 @@ jobs:
         shell: bash
         run: |
           set -o pipefail
-          PROPS=(-DmcVersion="${{ matrix.mc_src }}" -PmcVersion="${{ matrix.mc_src }}" -Pminecraft_version="${{ matrix.mc_ver }}" -Pfabric_api_version="${{ matrix.fabric_api }}" -PenableGameTests=true)
+          PROPS=(-DmcVersion="${{ matrix.mc_src }}" -PmcVersion="${{ matrix.mc_src }}" -PsourceVersion="${{ matrix.source }}" -PtestSourceVersion="${{ matrix.mc_src }}" -Pminecraft_version="${{ matrix.mc_ver }}" -Pfabric_api_version="${{ matrix.fabric_api }}" -PenableGameTests=true)
           [ -n "${{ matrix.yarn }}" ] && PROPS+=(-Pyarn_mappings="${{ matrix.yarn }}")
           [ -n "${{ matrix.loader }}" ] && PROPS+=(-Ploader_version="${{ matrix.loader }}")
 

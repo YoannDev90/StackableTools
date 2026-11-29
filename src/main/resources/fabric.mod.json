@@ -4,7 +4,9 @@
   "version": "${version}",
   "name": "StackableTools",
   "description": "Un mod pour rendre les outils et autres objets empilables dans Minecraft.",
-  "authors": ["Yoann"],
+  "authors": [
+    "Yoann"
+  ],
   "contact": {
     "homepage": "https://github.com/YoannDev90/StackableTools",
     "sources": "https://github.com/YoannDev90/StackableTools"
@@ -20,7 +22,10 @@
       }
     ]
   },
-  "mixins": ["stackabletools.mixins.json"],
+  "mixins": [
+    "stackabletools.mixins.json",
+    "stackabletools-1.20.mixins.json"
+  ],
   "depends": {
     "fabricloader": ">=0.18.5",
     "minecraft": "${minecraft_dependency}",
