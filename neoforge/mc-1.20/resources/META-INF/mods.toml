@@ -1,0 +1,33 @@
+modLoader = "javafml"
+loaderVersion = "[1,)"
+license = "CC0-1.0"
+issueTrackerURL = "https://github.com/YoannDev90/StackableTools/issues"
+
+[[mixins]]
+config = "stackabletools.mixins.json"
+
+[[mods]]
+modId = "stackabletools"
+version = "${version}"
+displayName = "StackableTools"
+authors = "Yoann"
+description = '''
+Un mod pour rendre les outils et autres objets empilables dans Minecraft.
+'''
+logoFile = "assets/stackabletools/icon.png"
+displayURL = "https://github.com/YoannDev90/StackableTools"
+displayTest = "MATCH_VERSION"
+
+[[dependencies.stackabletools]]
+modId = "neoforge"
+type = "required"
+versionRange = "${neoforge_dependency}"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.stackabletools]]
+modId = "minecraft"
+type = "required"
+versionRange = "${minecraft_dependency}"
+ordering = "NONE"
+side = "BOTH"

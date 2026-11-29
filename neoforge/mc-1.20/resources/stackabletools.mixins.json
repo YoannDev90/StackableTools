@@ -1,0 +1,20 @@
+{
+  "required": false,
+  "package": "stackabletools.mixin",
+  "compatibilityLevel": "JAVA_17",
+  "mixins": [
+    "ArmorItemMixin",
+    "ArmorSlotMixin",
+    "ElytraItemMixin",
+    "InputSlotSplitMixin",
+    "InventoryMixin",
+    "ItemStackMixin",
+    "ItemStackDamageLegacyMixin",
+    "ItemStackDamageServerMixin",
+    "ScreenHandlerMixin",
+    "TooltipMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}
