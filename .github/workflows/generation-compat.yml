@@ -1,6 +1,9 @@
 name: Generation compatibility probe
 
 on:
+  push:
+    branches:
+      - feat/generation-jars
   workflow_dispatch:
     inputs:
       generation:
