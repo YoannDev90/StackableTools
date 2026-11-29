@@ -49,6 +49,10 @@ jobs:
           java-version: "25"
           distribution: "zulu"
           cache: "gradle"
+          cache-dependency-path: |
+            **/*.gradle*
+            **/gradle-wrapper.properties
+            .github/gradle-cache-key
 
       - name: Make gradle wrapper executable
         run: chmod +x ./gradlew
@@ -85,6 +89,10 @@ jobs:
           java-version: "25"
           distribution: "zulu"
           cache: "gradle"
+          cache-dependency-path: |
+            **/*.gradle*
+            **/gradle-wrapper.properties
+            .github/gradle-cache-key
 
       - name: Make gradle wrapper executable
         run: chmod +x ./gradlew
