@@ -25,12 +25,21 @@
 
 | Minecraft | Fabric | NeoForge | Horizon |
 | :-------- | :----: | :------: | :-----: |
-| 1.20 – 1.20.6 | ✅ | — | — |
-| 1.21.0 – 1.21.11 | ✅ | — | — |
-| 26.1 – 26.2 | ✅ | — | — |
+| 1.20 – 1.20.3 | ✅ | — | — |
+| 1.20.4 | ✅ | ✅ | — |
+| 1.20.5 | ✅ | — | — |
+| 1.20.6 | ✅ | ✅ | — |
+| 1.21 – 1.21.1 | ✅ | ✅ | — |
+| 1.21.2 – 1.21.3 | ✅ | — | — |
+| 1.21.4 | ✅ | ✅ | — |
+| 1.21.5 – 1.21.7 | ✅ | — | — |
+| 1.21.8 | ✅ | ✅ | — |
+| 1.21.9 – 1.21.10 | ✅ | — | — |
+| 1.21.11 | ✅ | ✅ | — |
+| 26.1 – 26.2 | ✅ | ✅ | — |
 | 26.3 | ✅ | ✅ | ✅ |
 
-✅ supported · — not available. Fabric covers 1.20–1.20.6, 1.21.0–1.21.11 and 26.1–26.3; NeoForge and Horizon are 26.3 only.
+✅ supported · — not available. Fabric covers 1.20–1.20.6, 1.21.0–1.21.11 and 26.1–26.3. NeoForge builds are published for the Minecraft lines marked ✅ (1.20.4 through 26.3). Horizon is 26.3 only.
 
 1.21.4 is the fully QA-tested Fabric baseline; every other Fabric version has automated server game tests. NeoForge 26.3 has 25 game tests, and Horizon has 14 Rust unit tests plus `.hmod` package validation. Horizon in-game validation is still pending. See `.github/workflows/gametest.yml` and [`horizon/README.md`](horizon/README.md).
 
@@ -81,7 +90,7 @@ All configuration-changing commands require permission level 2 (gamemasters). Th
 
 ## Installation (User)
 1.  Download the `.jar` matching your loader and Minecraft version from the [Releases](https://github.com/YoannDev90/StackableTools/releases) page.
-2.  Fabric: install **Fabric Loader** and **Fabric API**. NeoForge: install **NeoForge 26.3**.
+2.  Fabric: install **Fabric Loader** and **Fabric API**. NeoForge: install the **NeoForge** build matching your Minecraft version (1.20.4 through 26.3).
 3.  Place the `.jar` in your `mods/` folder. For Horizon, use the native `.hmod` from [`horizon/`](horizon/README.md).
 
 See [the multi-loader architecture note](docs/architecture/multiloader.md) for supported combinations and build commands.
