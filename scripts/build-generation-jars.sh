@@ -65,10 +65,8 @@ while IFS= read -r generation; do
   rm -f "build-generation-${ID}.log"
 done < <(jq -c '.generations[]' versions.json)
 
-echo "Building NeoForge 26.3..."
-./gradlew :neoforge:clean :neoforge:build --no-daemon -q > "build-neoforge.log" 2>&1
-cp "neoforge/build/libs/stackabletools-${VERSION}.jar" "$DIST/stackabletools-${VERSION}-neoforge-mc26.3.jar"
-rm -f "build-neoforge.log"
+echo "Building NeoForge matrix..."
+"$ROOT/scripts/build-neoforge-matrix.sh" "$DIST"
 
 echo "Built generation artifacts:"
 ls -lh "$DIST"
