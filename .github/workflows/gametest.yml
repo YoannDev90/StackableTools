@@ -36,8 +36,39 @@ jobs:
           done < <(jq -c '.versions[] | {version, mc_src: (.mcVersion // .version), mc_ver: .minecraft_version, fabric_api: .fabric_api_version, yarn: (.yarn_mappings // ""), loader: (.loader_version // "")}' versions.json)
           echo "matrix={\"include\": $FILTERED}" >> "$GITHUB_OUTPUT"
 
+  warmup:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          java-version: "25"
+          distribution: "zulu"
+          cache: "gradle"
+
+      - name: Make gradle wrapper executable
+        run: chmod +x ./gradlew
+
+      - name: Warm Gradle and Loom cache
+        shell: bash
+        run: |
+          # Populate the shared Gradle cache once so every matrix job does not
+          # fetch the same Loom buildscript dependencies from Maven Central.
+          for attempt in 1 2 3; do
+            if ./gradlew help --no-daemon --console=plain; then
+              exit 0
+            fi
+            echo "Cache warmup failed on attempt ${attempt}; retrying in $((attempt * 20))s..."
+            sleep $((attempt * 20))
+          done
+          exit 1
+
   gametest:
-    needs: setup
+    needs: [setup, warmup]
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     strategy:
