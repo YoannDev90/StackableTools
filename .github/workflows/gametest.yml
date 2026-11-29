@@ -42,6 +42,7 @@ jobs:
     timeout-minutes: 30
     strategy:
       fail-fast: false
+      max-parallel: 4
       matrix: ${{ fromJSON(needs.setup.outputs.matrix) }}
     steps:
       - name: Checkout repository
@@ -58,8 +59,23 @@ jobs:
         run: chmod +x ./gradlew
 
       - name: Run game tests for ${{ matrix.version }}
+        shell: bash
         run: |
+          set -o pipefail
           PROPS=(-DmcVersion="${{ matrix.mc_src }}" -PmcVersion="${{ matrix.mc_src }}" -Pminecraft_version="${{ matrix.mc_ver }}" -Pfabric_api_version="${{ matrix.fabric_api }}" -PenableGameTests=true)
           [ -n "${{ matrix.yarn }}" ] && PROPS+=(-Pyarn_mappings="${{ matrix.yarn }}")
           [ -n "${{ matrix.loader }}" ] && PROPS+=(-Ploader_version="${{ matrix.loader }}")
-          ./gradlew runGameTest "${PROPS[@]}" --no-daemon --console=plain
+
+          # Maven Central intermittently returns 429 when the full matrix starts cold.
+          # Retry only dependency/network failures; real gametest failures fail immediately.
+          for attempt in 1 2 3; do
+            if ./gradlew runGameTest "${PROPS[@]}" --no-daemon --console=plain 2>&1 | tee gametest.log; then
+              exit 0
+            fi
+            if ! grep -qE 'Could not (resolve|GET|HEAD|download)|429 Too Many Requests|Connection reset|Read timed out|Temporary failure in name resolution' gametest.log; then
+              exit 1
+            fi
+            echo "Dependency/network failure on attempt ${attempt}; retrying in $((attempt * 20))s..."
+            sleep $((attempt * 20))
+          done
+          exit 1

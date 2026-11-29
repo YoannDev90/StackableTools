@@ -36,6 +36,10 @@ object StackableToolsCommands {
         return 0
     }
 
+    private fun label(key: String): Text = Text.translatable(key)
+    private fun stateLabel(enabled: Boolean): Text =
+        label(if (enabled) "stackabletools.state.enabled" else "stackabletools.state.disabled")
+
     fun register() {
         CommandRegistrationCallback.EVENT.register { dispatcher, _, _ ->
             dispatcher.register(
@@ -68,19 +72,19 @@ object StackableToolsCommands {
                                 success(
                                     context.source,
                                     "stackabletools.command.info.stackable",
-                                    if (decision.stackable) "yes" else "no"
+                                    if (decision.stackable) label("stackabletools.state.yes") else label("stackabletools.state.no")
                                 )
                                 success(context.source, "stackabletools.command.info.max", decision.maxStackSize)
                                 success(
                                     context.source,
                                     "stackabletools.command.info.category",
-                                    decision.category?.key ?: "none"
+                                    decision.category?.let { label("stackabletools.category.${it.key}") } ?: label("stackabletools.state.none")
                                 )
-                                val rule = decision.matchedRule ?: "none"
+                                val rule = decision.matchedRule ?: label("stackabletools.state.none")
                                 success(
                                     context.source,
                                     "stackabletools.command.info.rule",
-                                    decision.source.name.lowercase(),
+                                    label("stackabletools.rule.${decision.source.name.lowercase()}"),
                                     rule
                                 )
                                 1
@@ -93,7 +97,7 @@ object StackableToolsCommands {
                                 success(
                                     context.source,
                                     "stackabletools.command.list.header",
-                                    if (stacking.enable) "enabled" else "disabled"
+                                    stateLabel(stacking.enable)
                                 )
                                 StackingCategory.values().forEach { category ->
                                     val size = when (category) {
@@ -105,7 +109,7 @@ object StackableToolsCommands {
                                         StackingCategory.ARMORS -> stacking.maxArmorPieceStackSize
                                         StackingCategory.ALL -> stacking.maxStackSize
                                     }
-                                    success(context.source, "stackabletools.command.list.category", category.key, size)
+                                    success(context.source, "stackabletools.command.list.category", label("stackabletools.category.${category.key}"), size)
                                 }
                                 stacking.overrides.toSortedMap().forEach { (key, value) ->
                                     success(context.source, "stackabletools.command.list.override", key, value)
@@ -124,7 +128,7 @@ object StackableToolsCommands {
                                         success(
                                             context.source,
                                             "stackabletools.command.enable.success",
-                                            if (enabled) "enabled" else "disabled"
+                                            stateLabel(enabled)
                                         )
                                         1
                                     }
@@ -150,7 +154,7 @@ object StackableToolsCommands {
                                                 success(
                                                     context.source,
                                                     "stackabletools.command.set.success",
-                                                    category.key,
+                                                    label("stackabletools.category.${category.key}"),
                                                     size
                                                 )
                                                 1
