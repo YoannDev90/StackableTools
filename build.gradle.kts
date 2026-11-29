@@ -62,12 +62,13 @@ if (enableGameTests) {
 
 sourceSets {
     named("main") {
-        java.srcDir("src/mc-$sourceVersion/kotlin")
-        resources.srcDir("src/mc-$sourceVersion/resources")
+        java.setSrcDirs(listOf("fabric/main/kotlin", "fabric/mc-$sourceVersion/kotlin"))
+        resources.setSrcDirs(listOf("fabric/main/resources", "fabric/mc-$sourceVersion/resources"))
     }
     if (enableGameTests) {
         named("gametest") {
-            java.setSrcDirs(listOf("src/mc-$testSourceVersion/gametest/kotlin"))
+            java.setSrcDirs(listOf("fabric/mc-$testSourceVersion/gametest/kotlin"))
+            resources.setSrcDirs(listOf("fabric/gametest/resources"))
         }
     }
 }

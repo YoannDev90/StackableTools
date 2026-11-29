@@ -68,8 +68,8 @@ while read -r version_data; do
     FABRIC_API=$(echo "$version_data" | jq -r '.fabric_api_version')
     LOADER=$(echo "$version_data" | jq -r '.loader_version // empty')
 
-    if [ ! -d "src/mc-${MC_SRC}" ]; then
-        echo "--- Skipping Minecraft $MC_VERSION (no src/mc-${MC_SRC}) ---"
+    if [ ! -d "fabric/mc-${MC_SRC}" ]; then
+        echo "--- Skipping Minecraft $MC_VERSION (no fabric/mc-${MC_SRC}) ---"
         echo ""
         continue
     fi

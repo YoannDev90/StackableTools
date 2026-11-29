@@ -24,15 +24,15 @@ core/                 Kotlin/JVM, no net.minecraft imports
   StackingRuleEngine  pure stacking decisions
   CustomLogger        SLF4J facade
 
-src/                  Fabric platform (kept at repository root for now)
-  mc-gen-1.20/
-  mc-gen-1.21/
-  mc-gen-26/
+fabric/               Fabric platform
+  main/               shared entrypoint, mixins and resources
+  mc-<version>/       version-specific sources and game tests
+  mc-gen-<gen>/       shared generation sources
 
 neoforge/             NeoForge 26.3 adapter (ModDevGradle)
   StackableToolsNeoForge
   META-INF/neoforge.mods.toml
-  reuse of src/mc-gen-26 via source sets
+  reuse of fabric/mc-gen-26 via source sets
 
 horizon/              Rust spike, not part of the Gradle build
 ```

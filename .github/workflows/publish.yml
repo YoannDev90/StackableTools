@@ -17,7 +17,7 @@ jobs:
           FILTERED="[]"
           while read -r entry; do
             SOURCE=$(echo "$entry" | jq -r '.source')
-            if [ -d "src/mc-$SOURCE" ]; then
+            if [ -d "fabric/mc-$SOURCE" ]; then
               FILTERED=$(echo "$FILTERED" | jq -c ". + [$entry]")
             fi
           done < <(jq -c '.generations[] | {
@@ -60,10 +60,10 @@ jobs:
       - name: Skip if no source directory
         id: check_src
         run: |
-          if [ -d "src/mc-${{ matrix.source }}" ]; then
+          if [ -d "fabric/mc-${{ matrix.source }}" ]; then
             echo "exists=true" >> $GITHUB_OUTPUT
           else
-            echo "Skipping generation ${{ matrix.id }} (no src/mc-${{ matrix.source }})"
+            echo "Skipping generation ${{ matrix.id }} (no fabric/mc-${{ matrix.source }})"
             echo "exists=false" >> $GITHUB_OUTPUT
           fi
 

@@ -20,12 +20,12 @@ while IFS= read -r generation; do
   LOADER="$(jq -r '.loader_version // empty' <<<"$generation")"
   MC_DEP="$(jq -r '.minecraft_dependency' <<<"$generation")"
 
-  if [ ! -d "src/mc-$SOURCE" ]; then
-    echo "Missing source tree src/mc-$SOURCE for generation $ID" >&2
+  if [ ! -d "fabric/mc-$SOURCE" ]; then
+    echo "Missing source tree fabric/mc-$SOURCE for generation $ID" >&2
     exit 1
   fi
 
-  echo "Building generation $ID from src/mc-$SOURCE..."
+  echo "Building generation $ID from fabric/mc-$SOURCE..."
   PROPS=(
     -DmcVersion="$MC_SRC"
     -PmcVersion="$MC_SRC"

@@ -21,13 +21,13 @@ base {
 sourceSets {
     main {
         java.srcDirs(
-            rootProject.file("src/mc-gen-26/kotlin"),
-            "src/main/kotlin"
+            rootProject.file("fabric/mc-gen-26/kotlin"),
+            "fabric/main/kotlin"
         )
         java.exclude("stackabletools/StackableTools.kt")
         resources.srcDirs(
-            "src/main/resources",
-            rootProject.file("src/main/resources")
+            "fabric/main/resources",
+            rootProject.file("fabric/main/resources")
         )
         resources.exclude("fabric.mod.json")
     }

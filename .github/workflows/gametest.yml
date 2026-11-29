@@ -30,7 +30,7 @@ jobs:
           FILTERED="[]"
           while read -r entry; do
             SOURCE=$(echo "$entry" | jq -r '.source')
-            if [ -d "src/mc-$SOURCE" ]; then
+            if [ -d "fabric/mc-$SOURCE" ]; then
               FILTERED=$(echo "$FILTERED" | jq -c ". + [$entry]")
             fi
           done < <(jq -c '.versions[] | {

@@ -11,8 +11,8 @@ This directory contains the shared test mod metadata and documentation for the s
 
 ## Layout
 
-- `src/mc-<mcVersion>/gametest/kotlin/stackabletools/` — version-specific test sources.
-- `src/gametest/resources/fabric.mod.json` — shared test mod metadata.
+- `fabric/mc-<mcVersion>/gametest/kotlin/stackabletools/` — version-specific test sources.
+- `fabric/gametest/resources/fabric.mod.json` — shared test mod metadata.
 - `StackableToolsGameTest.kt` — stacking and configuration logic (14 tests).
 - `StackableToolsMixinGameTest.kt` — mixin behavior (15 tests).
 
@@ -76,6 +76,6 @@ The version values come from `versions.json`.
 ## Troubleshooting
 
 - **`runGameTest` task not found**: pass `-PenableGameTests=true`.
-- **Test mod rejected because of the loader**: the version's `loader_version` must satisfy `fabricloader` in `src/gametest/resources/fabric.mod.json` (currently `>=0.18.5`; 1.20–1.20.3 use `0.18.5`).
+- **Test mod rejected because of the loader**: the version's `loader_version` must satisfy `fabricloader` in `fabric/gametest/resources/fabric.mod.json` (currently `>=0.18.5`; 1.20–1.20.3 use `0.18.5`).
 - **1.21.5 error about `Text`**: use the existing `GameTestSupport.kt` adapter or wrap messages with `Text.literal`.
 - **26.x tests do not load**: use Java 25 and the loader version from `versions.json` (`0.19.3` for 26.1, `0.20.1` for 26.2–26.3).
