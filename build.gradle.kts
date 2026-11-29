@@ -14,6 +14,8 @@ plugins {
 
 val sysMcVersion: String = System.getProperty("mcVersion") ?: "1.21.4"
 val mcVersion: String = (project.findProperty("mcVersion") as? String) ?: sysMcVersion
+// Optional shared source tree for generation builds; defaults to the per-version tree.
+val sourceVersion: String = (project.findProperty("sourceVersion") as? String) ?: mcVersion
 val is26x = mcVersion.startsWith("26")
 val is120x = mcVersion.startsWith("1.20")
 val javaVersion = when {
@@ -55,12 +57,12 @@ if (enableGameTests) {
 
 sourceSets {
     named("main") {
-        java.srcDir("src/mc-$mcVersion/kotlin")
-        resources.srcDir("src/mc-$mcVersion/resources")
+        java.srcDir("src/mc-$sourceVersion/kotlin")
+        resources.srcDir("src/mc-$sourceVersion/resources")
     }
     if (enableGameTests) {
         named("gametest") {
-            java.setSrcDirs(listOf("src/mc-$mcVersion/gametest/kotlin"))
+            java.setSrcDirs(listOf("src/mc-$sourceVersion/gametest/kotlin"))
         }
     }
 }
