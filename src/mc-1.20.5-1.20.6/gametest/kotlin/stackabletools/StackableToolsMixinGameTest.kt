@@ -74,6 +74,19 @@ public class StackableToolsMixinGameTest : FabricGameTest {
 	}
 
 	@GameTest(templateName = "fabric-gametest-api-v1:empty")
+	public fun testItemStackMixinDamageSeparatesStack(context: TestContext) {
+		val stack = ItemStack(Items.DIAMOND_PICKAXE, 5)
+		val player = context.createMockCreativeServerPlayerInWorld()
+		stack.damage(1, player, EquipmentSlot.MAINHAND)
+
+		if (stack.count == 1) {
+			context.complete()
+		} else {
+			context.throwGameTestException("Damage should leave one tool in the damaged stack, got ${stack.count}")
+		}
+	}
+
+	@GameTest(templateName = "fabric-gametest-api-v1:empty")
 	public fun testItemStackMixinPreventsDamageSeparation(context: TestContext) {
 		val pickaxe = ItemStack(Items.DIAMOND_PICKAXE, 1)
 		pickaxe.damage = 10

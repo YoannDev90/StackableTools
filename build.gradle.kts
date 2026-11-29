@@ -17,6 +17,8 @@ val mcVersion: String = (project.findProperty("mcVersion") as? String) ?: sysMcV
 // Optional shared source tree for generation builds; defaults to the per-version tree.
 val sourceVersion: String = (project.findProperty("sourceVersion") as? String) ?: mcVersion
 val testSourceVersion: String = (project.findProperty("testSourceVersion") as? String) ?: mcVersion
+val minecraftDependency: String = (project.findProperty("minecraftDependency") as? String)
+    ?: providers.gradleProperty("minecraft_version").get()
 val is26x = mcVersion.startsWith("26")
 val is120x = mcVersion.startsWith("1.20")
 val javaVersion = when {
@@ -87,7 +89,7 @@ dependencies {
 }
 
 tasks.processResources {
-    val minecraftDep = providers.gradleProperty("minecraft_version").get()
+    val minecraftDep = minecraftDependency
 
     inputs.property("version", version)
     inputs.property("minecraft_dependency", minecraftDep)

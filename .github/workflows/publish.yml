@@ -14,21 +14,30 @@ jobs:
       - uses: actions/checkout@v4
       - id: gen_matrix
         run: |
-          ENTRIES=$(jq -c '[.versions[] | {version, mc_src: (.mcVersion // .version), mc_ver: .minecraft_version, fabric_api: .fabric_api_version, yarn: (.yarn_mappings // ""), loader: (.loader_version // "")}]' versions.json)
           FILTERED="[]"
           while read -r entry; do
-            MC_SRC=$(echo "$entry" | jq -r '.mc_src')
-            if [ -d "src/mc-$MC_SRC" ]; then
+            SOURCE=$(echo "$entry" | jq -r '.source')
+            if [ -d "src/mc-$SOURCE" ]; then
               FILTERED=$(echo "$FILTERED" | jq -c ". + [$entry]")
             fi
-          done < <(echo "$ENTRIES" | jq -c '.[]')
+          done < <(jq -c '.generations[] | {
+            id,
+            source,
+            mc_src,
+            mc_ver: .minecraft_version,
+            fabric_api,
+            yarn: (.yarn_mappings // ""),
+            loader: (.loader_version // ""),
+            dependency: .minecraft_dependency,
+            version_range: .version_range
+          }' versions.json)
           echo "matrix={\"include\": $FILTERED}" >> $GITHUB_OUTPUT
 
   publish:
     needs: setup
     runs-on: ubuntu-24.04
     strategy:
-      max-parallel: 4
+      max-parallel: 3
       matrix: ${{ fromJSON(needs.setup.outputs.matrix) }}
     steps:
       - uses: actions/checkout@v4
@@ -51,22 +60,22 @@ jobs:
       - name: Skip if no source directory
         id: check_src
         run: |
-          if [ -d "src/mc-${{ matrix.mc_src }}" ]; then
+          if [ -d "src/mc-${{ matrix.source }}" ]; then
             echo "exists=true" >> $GITHUB_OUTPUT
           else
-            echo "Skipping ${{ matrix.version }} (no src/mc-${{ matrix.mc_src }})"
+            echo "Skipping generation ${{ matrix.id }} (no src/mc-${{ matrix.source }})"
             echo "exists=false" >> $GITHUB_OUTPUT
           fi
 
-      - name: Build for ${{ matrix.version }}
+      - name: Build generation ${{ matrix.id }}
         if: steps.check_src.outputs.exists == 'true'
         run: |
-          PROPS=(-DmcVersion="${{ matrix.mc_src }}" -PmcVersion="${{ matrix.mc_src }}" -Pminecraft_version="${{ matrix.mc_ver }}" -Pfabric_api_version="${{ matrix.fabric_api }}")
+          PROPS=(-DmcVersion="${{ matrix.mc_src }}" -PmcVersion="${{ matrix.mc_src }}" -PsourceVersion="${{ matrix.source }}" -Pminecraft_version="${{ matrix.mc_ver }}" -Pfabric_api_version="${{ matrix.fabric_api }}" -PminecraftDependency="${{ matrix.dependency }}")
           [ -n "${{ matrix.yarn }}" ] && PROPS+=(-Pyarn_mappings="${{ matrix.yarn }}")
           [ -n "${{ matrix.loader }}" ] && PROPS+=(-Ploader_version="${{ matrix.loader }}")
           build_ok=false
           for attempt in 1 2 3; do
-            if ./gradlew build "${PROPS[@]}" --no-daemon -q > build.log 2>&1; then
+            if ./gradlew clean build "${PROPS[@]}" --no-daemon -q > build.log 2>&1; then
               build_ok=true
               break
             fi
@@ -74,13 +83,20 @@ jobs:
               cat build.log
               exit 1
             fi
-            echo "Dependency/network failure for ${{ matrix.version }} on attempt ${attempt}; retrying in $((attempt * 20))s..."
+            echo "Dependency/network failure for generation ${{ matrix.id }} on attempt ${attempt}; retrying in $((attempt * 20))s..."
             sleep $((attempt * 20))
           done
           if [ "$build_ok" != true ]; then
             cat build.log
             exit 1
           fi
+
+      - name: Collect generation JAR
+        if: steps.check_src.outputs.exists == 'true'
+        run: |
+          MODVER=$(grep '^mod_version' gradle.properties | cut -d= -f2)
+          mkdir -p dist
+          cp "build/libs/stackabletools-${MODVER}.jar" "dist/stackabletools-${MODVER}-mc${{ matrix.id }}.jar"
 
       - name: Get mod version
         if: steps.check_src.outputs.exists == 'true'
@@ -95,10 +111,10 @@ jobs:
           mod-version: ${{ steps.mod_info.outputs.mod_version }}
           curseforge-id: ${{ secrets.CURSEFORGE_PROJECT_ID }}
           modrinth-id: ${{ secrets.MODRINTH_PROJECT_ID }}
-          version-range: ${{ matrix.mc_ver }}
+          version-range: ${{ matrix.version_range }}
           version-type: "release"
           loaders: "fabric"
-          fabric-glob: "build/libs/stackabletools-${{ steps.mod_info.outputs.mod_version }}.jar"
-          changelog: "Release v${{ steps.mod_info.outputs.mod_version }} — ${{ matrix.version }}"
+          fabric-glob: "dist/stackabletools-${{ steps.mod_info.outputs.mod_version }}-mc${{ matrix.id }}.jar"
+          changelog: "Release v${{ steps.mod_info.outputs.mod_version }} — Minecraft ${{ matrix.version_range }}"
           curseforge-token: ${{ secrets.CURSEFORGE_API_KEY }}
           modrinth-token: ${{ secrets.MODRINTH_API_TOKEN }}
