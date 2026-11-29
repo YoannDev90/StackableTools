@@ -121,6 +121,7 @@ jobs:
           modrinth-token: ${{ secrets.MODRINTH_API_TOKEN }}
 
   publish-neoforge:
+    if: github.event_name == 'workflow_dispatch' || github.event.release.prerelease == false
     runs-on: ubuntu-24.04
     strategy:
       fail-fast: false
