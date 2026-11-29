@@ -34,7 +34,7 @@ neoforge/             NeoForge 26.3 adapter (ModDevGradle)
   META-INF/neoforge.mods.toml
   reuse of fabric/mc-gen-26 via source sets
 
-horizon/              Rust spike, not part of the Gradle build
+horizon/              Rust native .hmod project, not part of the Gradle build
 ```
 
 The `core` module is bundled into each Java mod JAR. It must never depend on
@@ -114,11 +114,16 @@ when only the Fabric root artifact is needed.
 
 Horizon is Minecraft 26.3 rewritten in Rust. Its mods are `.hmod` packages
 containing data, native Rust, or WASM; Java classes are not loaded. Horizon
-therefore needs a separate Rust port or a content-only implementation if the
-required item behavior can be expressed through Horizon data.
+therefore needs a separate Rust port.
 
-The `horizon/` directory contains the spike notes and package skeleton. It is
-not part of Gradle and must not be published as a Java mod.
+The `horizon/` directory is a native Rust `.hmod` project. It reproduces the
+configuration and rule engine and applies limits through Horizon's
+`modify_default_components` hook. A native mixin allows damageable items to use
+a stack size above one. It is not part of Gradle and must not be published as a
+Java mod.
+
+Remaining parity work: arbitrary data-pack tag overrides, workstation input
+splitting, per-item durability isolation, and the command/tooltip surfaces.
 
 ## CI and release
 
@@ -129,7 +134,7 @@ stackabletools-<version>-mc1.20.jar
 stackabletools-<version>-mc1.21.jar
 stackabletools-<version>-mc26.jar
 stackabletools-<version>-neoforge-mc26.3.jar
-stackabletools-<version>-horizon-26.3.hmod   (when the Rust port exists)
+stackabletools-<version>-horizon-26.3.hmod
 ```
 
 The release/publish matrix must use `platform` as an explicit dimension. A
@@ -139,5 +144,5 @@ Fabric JAR must never be uploaded as a NeoForge artifact.
 
 - Port one 1.21 generation from Yarn to Mojang mappings for NeoForge 1.21.
 - Decide whether Forge 1.20.1 is still in scope.
-- Complete the Horizon Rust spike and verify its mod API version.
+- Finish Horizon parity: tags, workstation splitting, durability isolation and commands.
 - Add platform-specific publish targets.

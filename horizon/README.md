@@ -1,54 +1,111 @@
-# Horizon spike
+# StackableTools for Horizon
 
-Status: research spike. No Horizon artifact is built or published yet.
+Status: native Horizon port, in progress.
 
-## Why this is separate
+Horizon is Minecraft 26.3 rewritten in Rust. It does not load Java classes, so
+the Fabric/NeoForge JARs cannot be reused. This folder is a native `.hmod`
+project built against `horizon-mod-api` (API 0.2).
 
-Horizon is Minecraft 26.3 rewritten in Rust. Its mods are `.hmod` packages and
-the game does not load Java classes. The Fabric/NeoForge JAR cannot be reused.
+## What is ported
 
-Horizon code mods are Rust crates compiled against the exact Horizon build an
-instance runs. The build pins the game and `horizon-mixins` commits, so the
-manifest cannot be written from a version number alone.
+- The TOML configuration model and defaults:
+  - `config/stackabletools.toml`
+  - same `stacking.*` keys and limits as the Fabric version
+  - category names accept the Fabric keys and common aliases
+    (`enchanted_books`, `ench_book`, `armor`, `armour`, singular forms)
+- The stacking rule engine with the same priority:
+  `excluded > item override > tag override > category > manual > default`.
+- Category detection from Horizon's item default components:
+  tools (`minecraft:tool`), swords and tridents, armour
+  (`minecraft:equippable`), potions, enchanted books and elytra.
+- The item table is changed through Horizon's
+  `modify_default_components` hook, which is NeoForge's
+  `ModifyDefaultComponentsEvent`. It sets `minecraft:max_stack_size` for every
+  item the rules make stackable.
+- A native mixin lifts Horizon's vanilla validation rule that forbids
+  `max_stack_size > 1` on items that also have `max_damage`. Without it,
+  stackable tools, weapons and armour would be rejected.
 
-## Required tooling
+## Build
+
+The project is pinned to one Horizon build in `horizon-mod.toml`. Use the
+Horizon toolchain so the SDK is fetched into `.horizon/sdk/`:
 
 ```sh
-cargo install cargo-horizon-mod
-cargo horizon-mod new stackabletools --template native
+cargo horizon-mod check
 ```
 
-The generated project contains:
+Then build it through the launcher for the target instance:
 
-```text
-stackabletools/
-├── horizon-mod.toml   # id, version, api, [native] pins
-├── Cargo.toml         # horizon-mod-api from .horizon/sdk
-├── src/lib.rs         # impl Hooks
-├── assets/
-└── data/
+```sh
+horizon-launcher native-build . --instance "My Instance" --trust-native-code
 ```
 
-## Port plan
+To move to a newer Horizon build:
 
-1. Reproduce the `StackableToolsConfig` model in Rust, including the same TOML
-   keys and defaults.
-2. Implement `Hooks` for the item-stack behavior:
-   - maximum stack size per item/tag/category;
-   - workstation single-item consumption;
-   - tooltip and inventory slot handling.
-3. Replace the Fabric/NeoForge mixins with Horizon injections or native mixins.
-4. Rebuild the commands as Horizon server commands if the API exposes command
-   registration; otherwise expose configuration through the Horizon mod config
-   screen.
-5. Package the result as `stackabletools-<version>-horizon-26.3.hmod`.
+```sh
+cargo horizon-mod update
+```
 
-## Open questions
+`horizon-mod.toml` must keep the exact 40-character `horizon` and `mixins`
+commits. The pins currently checked in are the ones this port was written
+against; `cargo horizon-mod update` rewrites them for a newer build.
 
-- Which Horizon hook changes `ItemStack` max count, if any?
-- Does the API expose tag-aware item queries at load time?
-- Are server commands available to native mods?
-- What is the exact current `horizon` / `horizon-mixins` commit pair?
+Registry dependencies (`serde`, `toml`, `log`) are pinned in `Cargo.lock` with
+their checksums, as Horizon requires. Keep that file in the package. After
+changing dependencies, regenerate it with:
 
-Until these are answered, the Java implementation remains the only supported
-runtime for stacking behavior.
+```sh
+horizon-launcher native-lock .
+```
+
+The checked-in lock is registry-only; the launcher adds the pinned SDK while
+staging.
+
+## Configuration
+
+The game reads `config/stackabletools.toml` from its game directory. The first
+run writes the default file:
+
+```toml
+[logging]
+enable = true
+level = "INFO"
+
+[stacking]
+enable = true
+max_stack_size = 64
+max_tool_stack_size = 8
+max_potion_stack_size = 16
+max_enchanted_book_stack_size = 4
+max_weapon_stack_size = 1
+max_elytra_stack_size = 1
+max_armor_piece_stack_size = 1
+active_categories = ["tools", "potions", "ench_book", "weapons", "armors", "elytra"]
+excluded_item_ids = []
+manual_item_ids = []
+
+[stacking.overrides]
+# "minecraft:stick" = 32
+# "#minecraft:swords" = 2
+```
+
+Values are clamped to `1..=99`; an override of `0` means "not stackable".
+
+## Known gaps
+
+These Fabric behaviours are not in the first Horizon pass:
+
+- Tag overrides work for the common vanilla tags the port knows how to name
+  (`#minecraft:tools`, `#minecraft:swords`, `#minecraft:axes`, the mining and
+  armour enchantment tags). The `modify_default_components` hook receives no
+  tag registry, so arbitrary data-pack tags are not resolved at item-load time.
+- Workstation input splitting (anvil, enchanting table, grindstone) is not
+  ported. Horizon's station code may consume a whole input stack where the
+  Fabric mixin returned the remainder.
+- Tool damage isolation is not ported. Damageable stacks now pass validation,
+  but Horizon's durability path still applies wear to the stack rather than
+  separating one tool first.
+- The Fabric command tree and tooltip mixins are not ported.
+
+These are tracked as follow-up work, not as finished parity.

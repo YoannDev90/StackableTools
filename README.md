@@ -1,6 +1,6 @@
 # StackableTools
 
-[![Loaders](https://img.shields.io/badge/Loaders-Fabric%20%2B%20NeoForge-orange.svg?style=for-the-badge)](docs/architecture/multiloader.md)
+[![Loaders](https://img.shields.io/badge/Loaders-Fabric%20%2B%20NeoForge%20%2B%20Horizon-orange.svg?style=for-the-badge)](docs/architecture/multiloader.md)
 [![License](https://img.shields.io/badge/License-CC0_1.0-green.svg?style=for-the-badge)](https://github.com/yoanndev90/StackableTools/blob/master/LICENSE)
 [![GitHub Release](https://img.shields.io/github/v/release/YoannDev90/StackableTools?style=for-the-badge)](https://github.com/yoanndev90/StackableTools/releases)
 [![Modrinth Downloads](https://img.shields.io/modrinth/dt/KrqAq3Cj?logo=modrinth&style=for-the-badge)](https://modrinth.com/mod/stackabletools)
@@ -13,7 +13,7 @@
 ---
 
 
-**StackableTools** is a powerful Minecraft Fabric and NeoForge mod rewritten in Kotlin that makes tools stackable, revolutionizing your inventory management without breaking the game's balance.
+**StackableTools** makes tools stackable, revolutionizing your inventory management without breaking the game's balance. The Fabric and NeoForge builds are Kotlin; Horizon has a native Rust port in [`horizon/`](horizon/README.md).
 
 ## Download Links
 | Platform       | Link                                                                                  |
@@ -30,6 +30,7 @@
 | 1.21.5 – 1.21.11 | ✅ | ❌ |
 | 26.1 – 26.3 (Fabric) | ✅ | ❌ |
 | 26.3 (NeoForge) | ✅ | ✅ |
+| 26.3 (Horizon native) | ✅ | ❌ |
 
 Automated Fabric server game tests run for all supported Fabric versions, 1.20–26.3, and 25 NeoForge 26.3 game tests run in CI (see `.github/workflows/gametest.yml`).
 
@@ -81,7 +82,7 @@ All configuration-changing commands require permission level 2 (gamemasters). Th
 ## Installation (User)
 1.  Download the `.jar` matching your loader and Minecraft version from the [Releases](https://github.com/YoannDev90/StackableTools/releases) page.
 2.  Fabric: install **Fabric Loader** and **Fabric API**. NeoForge: install **NeoForge 26.3**.
-3.  Place the `.jar` in your `mods/` folder.
+3.  Place the `.jar` in your `mods/` folder. For Horizon, use the native `.hmod` from [`horizon/`](horizon/README.md).
 
 See [the multi-loader architecture note](docs/architecture/multiloader.md) for supported combinations and build commands.
 

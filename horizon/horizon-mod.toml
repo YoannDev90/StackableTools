@@ -1,0 +1,27 @@
+id = "stackabletools"
+name = "StackableTools"
+version = "1.0.6"
+description = "Stack tools, potions, enchanted books, weapons, armour and elytra with configurable limits."
+authors = ["YoannDev90"]
+license = "CC0-1.0"
+api = "0.2"
+side = "both"
+capabilities = ["registries"]
+
+[native]
+game = "26.3"
+horizon = "0a875da91dbb0fdcb7ba8c42c11341aa229af51a"
+mixins = "e59da9094f0c2fdda6c627fe9eff22dec6a906f0"
+
+# ItemStack.validateComponents refuses a max_stack_size above one when the item
+# also has max_damage. StackableTools deliberately lifts that vanilla rule for
+# the damageable categories it configures.
+[[native.mixin]]
+id = "allow_damageable_stacks"
+target = "horizon_world::item_template::durability_allows_stack_size"
+kind = "OVERWRITE"
+helper = "src/mixins/allow_damageable_stacks.rs"
+bindings = [
+  { name = "has_max_damage", ty = "bool", value = "has_max_damage" },
+  { name = "max_stack_size", ty = "i64", value = "max_stack_size" },
+]

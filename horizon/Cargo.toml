@@ -1,0 +1,20 @@
+[package]
+name = "stackabletools-horizon"
+version = "1.0.6"
+edition = "2024"
+license = "CC0-1.0"
+publish = false
+description = "StackableTools for Horizon (Minecraft 26.3, Rust)"
+
+[lib]
+path = "src/lib.rs"
+
+[dependencies]
+horizon-mod-api = { path = ".horizon/sdk/api/crates/horizon-mod-api" }
+log = "=0.4.34"
+serde = { version = "=1.0.229", features = ["derive"] }
+toml = "=1.1.6"
+
+[profile.release]
+opt-level = 3
+lto = "thin"
