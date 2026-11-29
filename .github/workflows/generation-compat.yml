@@ -25,9 +25,9 @@ jobs:
           GEN="${{ inputs.generation }}"
           GEN="${GEN:-all}"
           sources=(
-            "1.20|1.20.5-1.20.6"
-            "1.21|1.21.11"
-            "26|26.3"
+            "1.20|gen-1.20"
+            "1.21|gen-1.21"
+            "26|gen-26"
           )
           entries="[]"
           for entry in "${sources[@]}"; do
@@ -83,6 +83,7 @@ jobs:
             -DmcVersion="${{ matrix.mc_src }}"
             -PmcVersion="${{ matrix.mc_src }}"
             -PsourceVersion="${{ matrix.source }}"
+            -PtestSourceVersion="${{ matrix.mc_src }}"
             -Pminecraft_version="${{ matrix.mc_ver }}"
             -Pfabric_api_version="${{ matrix.fabric_api }}"
             -PenableGameTests=true
@@ -92,7 +93,7 @@ jobs:
 
           ok=false
           for attempt in 1 2 3; do
-            if ./gradlew runGameTest "${PROPS[@]}" --no-daemon > probe.log 2>&1; then
+            if ./gradlew clean runGameTest "${PROPS[@]}" --no-daemon > probe.log 2>&1; then
               ok=true
               break
             fi
