@@ -13,7 +13,7 @@ val minecraftVersion: String = providers.gradleProperty("neoforge_minecraft_vers
 val neoForgeVersion: String = providers.gradleProperty("neoforge_version").get()
 val sourceVersion: String = providers.gradleProperty("neoforgeSourceVersion").orElse("26").get()
 val metadata: String = providers.gradleProperty("neoforgeMetadata")
-    .orElse(if (sourceVersion == "1.20") "mods" else "neoforge")
+    .orElse(if (sourceVersion == "1.20") "both" else "neoforge")
     .get()
 val minecraftDependency: String = providers.gradleProperty("neoforge_minecraft_dependency")
     .orElse(minecraftVersion)
@@ -59,10 +59,9 @@ sourceSets {
         resources.exclude("fabric.mod.json")
         resources.exclude("stackabletools.default.toml")
         resources.exclude("stackabletools-*.mixins.json")
-        if (metadata == "mods") {
-            resources.exclude("META-INF/neoforge.mods.toml")
-        } else {
-            resources.exclude("META-INF/mods.toml")
+        when (metadata) {
+            "mods" -> resources.exclude("META-INF/neoforge.mods.toml")
+            "neoforge" -> resources.exclude("META-INF/mods.toml")
         }
     }
 }

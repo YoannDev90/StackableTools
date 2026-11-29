@@ -32,7 +32,7 @@ description = "Build Fabric and NeoForge generation JARs into dist/"
 run = "./scripts/build-generation-jars.sh"
 
 [tasks."build:neoforge-matrix"]
-description = "Build the NeoForge version matrix into dist/"
+description = "Build the NeoForge source-line matrix into dist/"
 run = "./scripts/build-neoforge-matrix.sh"
 
 [tasks.check]

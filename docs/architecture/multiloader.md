@@ -72,7 +72,7 @@ Do not create a fake `common` module that contains Fabric or NeoForge classes.
 | Mixins | Fabric Mixin config | NeoForge Mixin config | Horizon mixins/injections |
 | Config | `core` TOML | `core` TOML | Rust config |
 | Runtime | JVM + Fabric Loader | JVM + FML | Rust |
-| Artifact | `-mc<gen>.jar` | `-neoforge-mc<mc>.jar` | `.hmod` |
+| Artifact | `-mc<gen>.jar` | `-neoforge-mc<line>.jar` | `.hmod` |
 
 Mixins remain platform-specific. They are not moved into `core`.
 
@@ -81,8 +81,22 @@ Mixins remain platform-specific. They are not moved into `core`.
 | Platform | 1.20.x | 1.21.x | 26.x |
 | --- | --- | --- | --- |
 | Fabric | 1.20–1.20.6 | 1.21.0–1.21.11 | 26.1–26.3 |
-| NeoForge | 1.20.4, 1.20.6 | 1.21.1, 1.21.4, 1.21.8, 1.21.11 | 26.1–26.3 |
+| NeoForge | 1.20.4–1.20.6 | 1.21.1–1.21.8, 1.21.9–1.21.11 | 26.1–26.3 |
 | Horizon | no | no | 26.3 |
+
+NeoForge is built as **one JAR per source line**, not one JAR per Minecraft
+version:
+
+| JAR | Source | Compile target | Minecraft range |
+| --- | --- | --- | --- |
+| `neoforge-mc1.20` | `mc-1.20` | 1.20.4 / NeoForge 20.4.253 | `[1.20.4,1.20.7)` |
+| `neoforge-mc1.21` | `mc-1.21` | 1.21.1 / NeoForge 21.1.268 | `[1.21,1.21.9)` |
+| `neoforge-mc1.21.9` | `mc-1.21.9` | 1.21.11 / NeoForge 21.11.48 | `[1.21.9,1.22)` |
+| `neoforge-mc26` | `mc-26` | 26.1 / NeoForge 26.1.2.130 | `[26.1,26.4)` |
+
+The 1.20 JAR embeds both `META-INF/mods.toml` and
+`META-INF/neoforge.mods.toml`; 1.20.4 reads the former and 1.20.6 the latter.
+The other lines use `META-INF/neoforge.mods.toml` only.
 
 NeoForge 1.20.2 and 1.20.3 are not built: NeoForge 20.2/20.3 do not publish the
 ModDevGradle bundle used by this build. NeoForge 1.20.1 is the legacy Forge
@@ -104,13 +118,20 @@ or misleading artifacts.
   -DmcVersion=26.1 -Pminecraft_version=26.1 \
   -Pfabric_api_version=0.145.1+26.1 -Ploader_version=0.19.3
 
-# All NeoForge target versions (writes dist/stackabletools-<version>-neoforge-mc<mc>.jar)
-JAVA17_HOME=/path/to/jdk17 scripts/build-neoforge-matrix.sh
+# All NeoForge source lines (writes dist/stackabletools-<version>-neoforge-mc<line>.jar)
+JAVA17_HOME=/path/to/jdk17 JAVA21_HOME=/path/to/jdk21 JAVA25_HOME=/path/to/jdk25 \
+  scripts/build-neoforge-matrix.sh
 
-# One NeoForge target, for example 1.21.4
+# One NeoForge line, for example 1.21.1 through 1.21.8
 ./gradlew :neoforge:build -PneoforgeSourceVersion=1.21 \
-  -Pneoforge_version=21.4.161 -Pneoforge_minecraft_version=1.21.4 \
-  -Pneoforge_minecraft_dependency='[1.21.2,1.21.5)'
+  -Pneoforge_version=21.1.268 -Pneoforge_minecraft_version=1.21.1 \
+  -Pneoforge_minecraft_dependency='[1.21,1.21.9)'
+
+# 1.20 line: embed both metadata formats
+./gradlew :neoforge:build -PneoforgeSourceVersion=1.20 \
+  -Pneoforge_version=20.4.253 -Pneoforge_minecraft_version=1.20.4 \
+  -Pneoforge_minecraft_dependency='[1.20.4,1.20.7)' \
+  -PneoforgeMetadata=both
 
 # NeoForge development server (defaults to 26.3)
 ./gradlew :neoforge:runServer
@@ -145,21 +166,16 @@ Artifacts:
 stackabletools-<version>-mc1.20.jar
 stackabletools-<version>-mc1.21.jar
 stackabletools-<version>-mc26.jar
-stackabletools-<version>-neoforge-mc1.20.4.jar
-stackabletools-<version>-neoforge-mc1.20.6.jar
-stackabletools-<version>-neoforge-mc1.21.1.jar
-stackabletools-<version>-neoforge-mc1.21.4.jar
-stackabletools-<version>-neoforge-mc1.21.8.jar
-stackabletools-<version>-neoforge-mc1.21.11.jar
-stackabletools-<version>-neoforge-mc26.1.jar
-stackabletools-<version>-neoforge-mc26.2.jar
-stackabletools-<version>-neoforge-mc26.3.jar
+stackabletools-<version>-neoforge-mc1.20.jar
+stackabletools-<version>-neoforge-mc1.21.jar
+stackabletools-<version>-neoforge-mc1.21.9.jar
+stackabletools-<version>-neoforge-mc26.jar
 stackabletools-<version>-horizon-26.3.hmod
 ```
 
-The release/publish matrix uses `platform` as an explicit dimension and a
-separate NeoForge matrix entry per Minecraft line. A Fabric JAR must never be
-uploaded as a NeoForge artifact.
+The release/publish matrix uses `platform` as an explicit dimension and one
+NeoForge matrix entry per source line. A Fabric JAR must never be uploaded as a
+NeoForge artifact.
 
 ## Open work
 

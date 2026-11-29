@@ -135,59 +135,33 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - mc: "1.20.4"
+          - id: "1.20"
+            mc: "1.20.4"
             source: "1.20"
             neoforge: "20.4.253"
-            metadata: "mods"
-            range: "[1.20.4,1.20.5)"
+            metadata: "both"
+            range: "[1.20.4,1.20.7)"
             java: "17"
-          - mc: "1.20.6"
-            source: "1.20"
-            neoforge: "20.6.144"
-            metadata: "neoforge"
-            range: "[1.20.6,1.20.7)"
-            java: "21"
-          - mc: "1.21.1"
+          - id: "1.21"
+            mc: "1.21.1"
             source: "1.21"
             neoforge: "21.1.268"
             metadata: "neoforge"
-            range: "[1.21,1.21.2)"
+            range: "[1.21,1.21.9)"
             java: "21"
-          - mc: "1.21.4"
-            source: "1.21"
-            neoforge: "21.4.161"
-            metadata: "neoforge"
-            range: "[1.21.2,1.21.5)"
-            java: "21"
-          - mc: "1.21.8"
-            source: "1.21"
-            neoforge: "21.8.57"
-            metadata: "neoforge"
-            range: "[1.21.5,1.21.9)"
-            java: "21"
-          - mc: "1.21.11"
+          - id: "1.21.9"
+            mc: "1.21.11"
             source: "1.21.9"
             neoforge: "21.11.48"
             metadata: "neoforge"
             range: "[1.21.9,1.22)"
             java: "21"
-          - mc: "26.1"
+          - id: "26"
+            mc: "26.1"
             source: "26"
             neoforge: "26.1.2.130"
             metadata: "neoforge"
-            range: "[26.1,26.2)"
-            java: "25"
-          - mc: "26.2"
-            source: "26"
-            neoforge: "26.2.0.95"
-            metadata: "neoforge"
-            range: "[26.2,26.3)"
-            java: "25"
-          - mc: "26.3"
-            source: "26"
-            neoforge: "26.3.0.118"
-            metadata: "neoforge"
-            range: "[26.3,26.4)"
+            range: "[26.1,26.4)"
             java: "25"
     steps:
       - uses: actions/checkout@v4
@@ -217,19 +191,19 @@ jobs:
             -PneoforgeMetadata="${{ matrix.metadata }}"
 
       - name: Run NeoForge game tests
-        if: matrix.mc == '26.3' && github.event.inputs.run-tests == 'true'
+        if: matrix.id == '26' && github.event.inputs.run-tests == 'true'
         run: ./gradlew :neoforge:runGameTestServer --no-daemon
 
       - name: Rename and upload JAR
         run: |
           MODVER=$(grep '^mod_version' gradle.properties | cut -d= -f2)
-          mv "neoforge/build/libs/stackabletools-${MODVER}.jar" "neoforge/build/libs/stackabletools-${MODVER}-neoforge-mc${{ matrix.mc }}.jar"
+          mv "neoforge/build/libs/stackabletools-${MODVER}.jar" "neoforge/build/libs/stackabletools-${MODVER}-neoforge-mc${{ matrix.id }}.jar"
 
       - name: Upload artifact
         uses: actions/upload-artifact@v4
         with:
-          name: jar-neoforge-mc${{ matrix.mc }}
-          path: neoforge/build/libs/stackabletools-*-neoforge-mc${{ matrix.mc }}.jar
+          name: jar-neoforge-mc${{ matrix.id }}
+          path: neoforge/build/libs/stackabletools-*-neoforge-mc${{ matrix.id }}.jar
 
   release:
     needs: [build, build-neoforge]
