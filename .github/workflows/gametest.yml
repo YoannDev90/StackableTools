@@ -62,14 +62,22 @@ jobs:
         run: |
           # Populate the shared Gradle cache once so every matrix job does not
           # fetch the same Loom buildscript dependencies from Maven Central.
-          for attempt in 1 2 3; do
-            if ./gradlew help --no-daemon --console=plain; then
-              exit 0
-            fi
-            echo "Cache warmup failed on attempt ${attempt}; retrying in $((attempt * 20))s..."
-            sleep $((attempt * 20))
-          done
-          exit 1
+          warm() {
+            local label="$1"
+            shift
+            for attempt in 1 2 3; do
+              if ./gradlew help "$@" --no-daemon --console=plain; then
+                echo "Warmed ${label}"
+                return 0
+              fi
+              echo "Cache warmup for ${label} failed on attempt ${attempt}; retrying in $((attempt * 20))s..."
+              sleep $((attempt * 20))
+            done
+            return 1
+          }
+
+          warm "Loom 1.15"
+          warm "Loom 1.19" -DmcVersion=26.1 -PmcVersion=26.1 -Pminecraft_version=26.1 -Pfabric_api_version=0.145.1+26.1 -Ploader_version=0.19.3
 
   gametest:
     needs: [setup, warmup]
