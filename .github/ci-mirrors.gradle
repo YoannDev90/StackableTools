@@ -1,0 +1,19 @@
+// CI-only repository mirror. Maven Central rate-limits the shared GitHub
+// Actions runners with HTTP 429, so resolve its artifacts from Google's
+// official Maven Central mirror instead. Local builds are unaffected.
+def mirror = "https://maven-central.storage-download.googleapis.com/maven2/"
+
+beforeSettings { settings ->
+    settings.pluginManagement.repositories {
+        maven { url = uri(mirror) }
+    }
+    settings.dependencyResolutionManagement.repositories {
+        maven { url = uri(mirror) }
+    }
+}
+
+allprojects {
+    repositories {
+        maven { url = uri(mirror) }
+    }
+}

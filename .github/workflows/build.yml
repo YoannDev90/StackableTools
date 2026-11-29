@@ -26,6 +26,11 @@ jobs:
           distribution: "zulu"
           cache: "gradle"
 
+      - name: Install CI Maven mirror
+        run: |
+          mkdir -p ~/.gradle/init.d
+          cp .github/ci-mirrors.gradle ~/.gradle/init.d/ci-mirrors.gradle
+
       - name: Make gradle wrapper executable
         run: chmod +x ./gradlew
 
