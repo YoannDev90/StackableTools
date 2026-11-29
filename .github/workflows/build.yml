@@ -57,7 +57,23 @@ jobs:
             [ -n "$YARN" ] && PROP_ARGS+=(-Pyarn_mappings="$YARN")
             [ -n "$LOADER" ] && PROP_ARGS+=(-Ploader_version="$LOADER")
 
-            ./gradlew clean build "${PROP_ARGS[@]}" --no-daemon -q 2>&1 || exit 1
+            build_ok=false
+            for attempt in 1 2 3; do
+              if ./gradlew clean build "${PROP_ARGS[@]}" --no-daemon -q > build.log 2>&1; then
+                build_ok=true
+                break
+              fi
+              if ! grep -qE 'Could not (resolve|GET|HEAD|download)|429 Too Many Requests|Connection reset|Read timed out|Temporary failure in name resolution' build.log; then
+                cat build.log
+                exit 1
+              fi
+              echo "Dependency/network failure for $VER on attempt ${attempt}; retrying in $((attempt * 20))s..."
+              sleep $((attempt * 20))
+            done
+            if [ "$build_ok" != true ]; then
+              cat build.log
+              exit 1
+            fi
 
             cp "build/libs/stackabletools-${VERSION}.jar" "dist/stackabletools-${VERSION}-mc${VER}.jar"
           done < <(jq -c '.versions[]' versions.json)

@@ -28,7 +28,7 @@ jobs:
     needs: setup
     runs-on: ubuntu-24.04
     strategy:
-      max-parallel: 4
+      max-parallel: 1
       matrix: ${{ fromJSON(needs.setup.outputs.matrix) }}
     steps:
       - uses: actions/checkout@v4
