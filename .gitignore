@@ -54,3 +54,4 @@ gradle
 
 # Build/release output
 dist/
+build-*.log

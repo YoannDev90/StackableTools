@@ -1,0 +1,40 @@
+[tools]
+java = ["25.0.5.1+2.0.LTS", "21.0.13.1+2.0.LTS", "17.0.21.1+2"]
+rust = "1.100.1"
+jq = "1.8.2"
+
+[env]
+JAVA17_HOME = "{{env.HOME}}/.local/share/mise/installs/java/17.0.21.1+2"
+JAVA21_HOME = "{{env.HOME}}/.local/share/mise/installs/java/21.0.13.1+2.0.LTS"
+JAVA25_HOME = "{{env.HOME}}/.local/share/mise/installs/java/25.0.5.1+2.0.LTS"
+
+[tasks.build]
+description = "Build the default Fabric generation"
+run = "./gradlew build"
+
+[tasks.test]
+description = "Run shared core tests"
+run = "./gradlew :core:test"
+
+[tasks."test:game"]
+description = "Run Fabric game tests for the default version"
+run = "./gradlew runGameTest -PsourceVersion=gen-1.21 -PtestSourceVersion=1.21.4 -PenableGameTests=true"
+
+[tasks."test:neoforge"]
+description = "Run NeoForge game tests"
+run = '''
+JAVA_PATHS="$(mise where java@17),$(mise where java@21),$(mise where java@25)"
+./gradlew -Dorg.gradle.java.installations.paths="$JAVA_PATHS" :neoforge:runGameTestServer
+'''
+
+[tasks."build:matrix"]
+description = "Build Fabric and NeoForge generation JARs into dist/"
+run = "./scripts/build-generation-jars.sh"
+
+[tasks."build:neoforge-matrix"]
+description = "Build the NeoForge version matrix into dist/"
+run = "./scripts/build-neoforge-matrix.sh"
+
+[tasks.check]
+description = "Run core tests and NeoForge game tests"
+depends = ["test", "test:neoforge"]

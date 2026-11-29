@@ -88,6 +88,20 @@ All configuration-changing commands require permission level 2 (gamemasters). Th
 | `/stackabletools reload` | Reload the configuration from disk. |
 | `/config-mod` | Open the configuration file in a desktop editor. |
 
+## Development setup
+
+The repository uses [mise](https://mise.jdx.dev) to pin Java 17/21/25, Rust, and jq.
+
+```bash
+mise install
+mise run test          # shared core tests
+mise run test:neoforge # NeoForge game tests
+mise run test:game     # Fabric game tests
+mise run build:matrix  # Fabric + NeoForge generation JARs in dist/
+```
+
+Run `mise tasks` to list every task. `mise.lock` records the exact tool artifacts.
+
 ## Installation (User)
 1.  Download the `.jar` matching your loader and Minecraft version from the [Releases](https://github.com/YoannDev90/StackableTools/releases) page.
 2.  Fabric: install **Fabric Loader** and **Fabric API**. NeoForge: install the **NeoForge** build matching your Minecraft version (1.20.4 through 26.3).

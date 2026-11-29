@@ -9,8 +9,14 @@ VERSION="$(grep '^mod_version' gradle.properties | cut -d= -f2)"
 mkdir -p "$DIST"
 
 GRADLE_ARGS=(--no-daemon --console=plain)
-if [[ -n "${JAVA17_HOME:-}" && -d "$JAVA17_HOME" ]]; then
-    GRADLE_ARGS+=("-Dorg.gradle.java.installations.paths=$JAVA17_HOME")
+JAVA_PATHS=()
+for java_home in "${JAVA17_HOME:-}" "${JAVA21_HOME:-}" "${JAVA25_HOME:-}"; do
+    [[ -n "$java_home" && -d "$java_home" ]] && JAVA_PATHS+=("$java_home")
+done
+if ((${#JAVA_PATHS[@]})); then
+    IFS=,
+    GRADLE_ARGS+=("-Dorg.gradle.java.installations.paths=${JAVA_PATHS[*]}")
+    unset IFS
 fi
 
 # mc|source tree|neoforge|metadata|minecraft range

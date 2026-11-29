@@ -19,6 +19,20 @@ pluginManagement {
     }
 }
 
+dependencyResolutionManagement {
+    repositories {
+        mavenCentral()
+        maven {
+            name = "Fabric"
+            url = uri("https://maven.fabricmc.net/")
+        }
+        maven {
+            name = "NeoForged"
+            url = uri("https://maven.neoforged.net/releases")
+        }
+    }
+}
+
 // The build script's plugins {} block can only read system properties, so mirror -PmcVersion there.
 providers.gradleProperty("mcVersion").orNull?.let { System.setProperty("mcVersion", it) }
 
