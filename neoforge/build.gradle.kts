@@ -149,14 +149,13 @@ val devRuntimeLibraries = listOf(
     "org.jetbrains.kotlin:kotlin-stdlib:2.3.20",
     "com.moandjiezana.toml:toml4j:0.7.2",
 )
-listOf(
+val devRuntimeConfigurations = setOf(
     "clientLegacyClasspath",
     "serverLegacyClasspath",
     "gameTestServerLegacyClasspath",
-).forEach { name ->
-    configurations.named(name) {
-        devRuntimeLibraries.forEach { dependency ->
-            this.dependencies.add(project.dependencies.create(dependency))
-        }
+)
+configurations.matching { it.name in devRuntimeConfigurations }.configureEach {
+    devRuntimeLibraries.forEach { dependency ->
+        this.dependencies.add(project.dependencies.create(dependency))
     }
 }
