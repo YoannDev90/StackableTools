@@ -38,7 +38,7 @@ jobs:
             source,
             mc_src,
             mc_ver: .minecraft_version,
-            fabric_api,
+            fabric_api: .fabric_api_version,
             yarn: (.yarn_mappings // ""),
             loader: (.loader_version // ""),
             dependency: .minecraft_dependency,
