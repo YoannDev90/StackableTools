@@ -75,7 +75,23 @@ jobs:
           PROPS=(-DmcVersion="${{ matrix.mc_src }}" -PmcVersion="${{ matrix.mc_src }}" -Pminecraft_version="${{ matrix.mc_ver }}" -Pfabric_api_version="${{ matrix.fabric_api }}")
           [ -n "${{ matrix.yarn }}" ] && PROPS+=(-Pyarn_mappings="${{ matrix.yarn }}")
           [ -n "${{ matrix.loader }}" ] && PROPS+=(-Ploader_version="${{ matrix.loader }}")
-          ./gradlew clean build "${PROPS[@]}" --no-daemon -q
+          build_ok=false
+          for attempt in 1 2 3; do
+            if ./gradlew clean build "${PROPS[@]}" --no-daemon -q > build.log 2>&1; then
+              build_ok=true
+              break
+            fi
+            if ! grep -qE 'Could not (resolve|GET|HEAD|download)|429 Too Many Requests|Connection reset|Read timed out|Temporary failure in name resolution' build.log; then
+              cat build.log
+              exit 1
+            fi
+            echo "Dependency/network failure for ${{ matrix.version }} on attempt ${attempt}; retrying in $((attempt * 20))s..."
+            sleep $((attempt * 20))
+          done
+          if [ "$build_ok" != true ]; then
+            cat build.log
+            exit 1
+          fi
 
       - name: Run game tests
         if: steps.check_src.outputs.exists == 'true' && github.event.inputs.run-tests == 'true'
