@@ -1,0 +1,141 @@
+# Multi-loader architecture
+
+Status: accepted for the `feat/multiloader-architecture` branch.
+
+## Scope
+
+Targets:
+
+- Fabric (existing, 1.20 / 1.21 / 26 generations)
+- NeoForge (26.3 first)
+- Forge legacy 1.20.1 only if it is still required
+- Horizon 26.3 (separate Rust implementation)
+- Paper: **dropped**
+
+There is no universal JAR. Each platform gets its own artifact and metadata.
+
+## Decision
+
+Use a shared, platform-neutral `core` module plus one adapter per runtime:
+
+```text
+core/                 Kotlin/JVM, no net.minecraft imports
+  config/             TOML model and ConfigManager
+  StackingRuleEngine  pure stacking decisions
+  CustomLogger        SLF4J facade
+
+src/                  Fabric platform (kept at repository root for now)
+  mc-gen-1.20/
+  mc-gen-1.21/
+  mc-gen-26/
+
+neoforge/             NeoForge 26.3 adapter (ModDevGradle)
+  StackableToolsNeoForge
+  META-INF/neoforge.mods.toml
+  reuse of src/mc-gen-26 via source sets
+
+horizon/              Rust spike, not part of the Gradle build
+```
+
+The `core` module is bundled into each Java mod JAR. It must never depend on
+Minecraft classes, Fabric, NeoForge, or a loader-specific logger.
+
+## Why not Architectury yet
+
+Architectury is still the right tool for sharing Minecraft-facing code between
+Fabric and NeoForge. It is not adopted in this step because:
+
+1. the existing Fabric source trees use Yarn mappings, while Architectury common
+   code uses Mojang mappings;
+2. the current generation trees already isolate version-specific code;
+3. Paper and Horizon cannot share an Architectury common module.
+
+The migration path is:
+
+1. keep `core` loader-free;
+2. add NeoForge behind a thin adapter;
+3. port one generation to Mojang mappings;
+4. move Fabric and NeoForge to Architectury `common` only when both compile
+   against the same Mojang-mapped source.
+
+Do not create a fake `common` module that contains Fabric or NeoForge classes.
+
+## Platform boundaries
+
+| Concern | Fabric | NeoForge | Horizon |
+| --- | --- | --- | --- |
+| Entrypoint | `ModInitializer` | `@Mod` | Rust `Hooks` |
+| Commands | `CommandRegistrationCallback` | `RegisterCommandsEvent` | Rust API |
+| Mixins | Fabric Mixin config | NeoForge Mixin config | Horizon mixins/injections |
+| Config | `core` TOML | `core` TOML | Rust config |
+| Runtime | JVM + Fabric Loader | JVM + FML | Rust |
+| Artifact | `-fabric-mc<gen>.jar` | `-neoforge-mc26.3.jar` | `.hmod` |
+
+Mixins remain platform-specific. They are not moved into `core`.
+
+## Version matrix
+
+| Platform | 1.20.x | 1.21.x | 26.x |
+| --- | --- | --- | --- |
+| Fabric | yes | yes | yes |
+| NeoForge | not yet | not yet | 26.3 |
+| Forge legacy | 1.20.1 only | no | no |
+| Horizon | no | no | 26.3 |
+| Paper | dropped | dropped | dropped |
+
+Unsupported combinations must be excluded from CI instead of producing empty
+or misleading artifacts.
+
+## Build commands
+
+```bash
+# Shared core tests
+./gradlew :core:test
+
+# Fabric generation build
+./gradlew build -PsourceVersion=gen-26 -PmcVersion=26.1 \
+  -DmcVersion=26.1 -Pminecraft_version=26.1 \
+  -Pfabric_api_version=0.145.1+26.1 -Ploader_version=0.19.3
+
+# NeoForge 26.3
+./gradlew :neoforge:build
+
+# NeoForge development server
+./gradlew :neoforge:runServer
+```
+
+`./gradlew build` currently also configures the NeoForge subproject. Use `:build`
+when only the Fabric root artifact is needed.
+
+## Horizon
+
+Horizon is Minecraft 26.3 rewritten in Rust. Its mods are `.hmod` packages
+containing data, native Rust, or WASM; Java classes are not loaded. Horizon
+therefore needs a separate Rust port or a content-only implementation if the
+required item behavior can be expressed through Horizon data.
+
+The `horizon/` directory contains the spike notes and package skeleton. It is
+not part of Gradle and must not be published as a Java mod.
+
+## CI and release
+
+Artifacts:
+
+```text
+stackabletools-<version>-fabric-mc1.20.jar
+stackabletools-<version>-fabric-mc1.21.jar
+stackabletools-<version>-fabric-mc26.jar
+stackabletools-<version>-neoforge-mc26.3.jar
+stackabletools-<version>-horizon-26.3.hmod   (when the Rust port exists)
+```
+
+The release/publish matrix must use `platform` as an explicit dimension. A
+Fabric JAR must never be uploaded as a NeoForge artifact.
+
+## Open work
+
+- Port one 1.21 generation from Yarn to Mojang mappings for NeoForge 1.21.
+- Add NeoForge game/server integration tests.
+- Decide whether Forge 1.20.1 is still in scope.
+- Complete the Horizon Rust spike and verify its mod API version.
+- Add platform-specific publish targets.

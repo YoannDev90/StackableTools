@@ -75,7 +75,7 @@ jobs:
           [ -n "${{ matrix.loader }}" ] && PROPS+=(-Ploader_version="${{ matrix.loader }}")
           build_ok=false
           for attempt in 1 2 3; do
-            if ./gradlew clean build "${PROPS[@]}" --no-daemon -q > build.log 2>&1; then
+            if ./gradlew :clean :build "${PROPS[@]}" --no-daemon -q > build.log 2>&1; then
               build_ok=true
               break
             fi
@@ -116,5 +116,53 @@ jobs:
           loaders: "fabric"
           fabric-glob: "dist/stackabletools-${{ steps.mod_info.outputs.mod_version }}-mc${{ matrix.id }}.jar"
           changelog: "Release v${{ steps.mod_info.outputs.mod_version }} — Minecraft ${{ matrix.version_range }}"
+          curseforge-token: ${{ secrets.CURSEFORGE_API_KEY }}
+          modrinth-token: ${{ secrets.MODRINTH_API_TOKEN }}
+
+  publish-neoforge:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          java-version: "25"
+          distribution: "zulu"
+          cache: "gradle"
+
+      - name: Install CI Maven mirror
+        run: |
+          mkdir -p ~/.gradle/init.d
+          cp .github/ci-mirrors.gradle ~/.gradle/init.d/ci-mirrors.gradle
+
+      - name: Make gradle wrapper executable
+        run: chmod +x ./gradlew
+
+      - name: Build NeoForge 26.3
+        run: ./gradlew :neoforge:clean :neoforge:build --no-daemon -q
+
+      - name: Collect NeoForge JAR
+        run: |
+          MODVER=$(grep '^mod_version' gradle.properties | cut -d= -f2)
+          mkdir -p dist
+          cp "neoforge/build/libs/stackabletools-${MODVER}.jar" "dist/stackabletools-${MODVER}-neoforge-mc26.3.jar"
+
+      - name: Get mod version
+        id: mod_info
+        run: echo "mod_version=$(grep '^mod_version' gradle.properties | cut -d= -f2)" >> $GITHUB_OUTPUT
+
+      - name: Publish to CurseForge + Modrinth
+        uses: tristankechlo/publish-mc-mod@v2.0.0
+        with:
+          mc-version: "26.3"
+          mod-version: ${{ steps.mod_info.outputs.mod_version }}
+          curseforge-id: ${{ secrets.CURSEFORGE_PROJECT_ID }}
+          modrinth-id: ${{ secrets.MODRINTH_PROJECT_ID }}
+          version-range: "[26.3,26.4)"
+          version-type: "release"
+          loaders: "neoforge"
+          neoforge-glob: "dist/stackabletools-${{ steps.mod_info.outputs.mod_version }}-neoforge-mc26.3.jar"
+          changelog: "Release v${{ steps.mod_info.outputs.mod_version }} — Minecraft 26.3"
           curseforge-token: ${{ secrets.CURSEFORGE_API_KEY }}
           modrinth-token: ${{ secrets.MODRINTH_API_TOKEN }}
