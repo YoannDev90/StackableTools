@@ -9,6 +9,7 @@ evaluationDependsOn(":core")
 
 val modVersion: String = providers.gradleProperty("mod_version").get()
 val minecraftVersion: String = providers.gradleProperty("neoforge_minecraft_version").get()
+val enableGameTests = providers.gradleProperty("enableGameTests").map(String::toBoolean).orElse(false)
 
 version = modVersion
 group = providers.gradleProperty("maven_group").get()
@@ -42,6 +43,10 @@ neoForge {
         register("server") {
             server()
         }
+        register("gameTestServer") {
+            type.set("gameTestServer")
+            gameDirectory.set(file("run-gametest"))
+        }
     }
 
     mods {
@@ -73,6 +78,10 @@ tasks.processResources {
 
 tasks.jar {
     duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+
+    if (!enableGameTests.get()) {
+        exclude("stackabletools/StackableToolsNeoForgeGameTests*.class")
+    }
 
     from(project(":core").extensions.getByType(org.gradle.api.tasks.SourceSetContainer::class.java)["main"].output)
 

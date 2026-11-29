@@ -152,6 +152,10 @@ jobs:
       - name: Build NeoForge 26.3
         run: ./gradlew :neoforge:clean :neoforge:build --no-daemon -q
 
+      - name: Run NeoForge game tests
+        if: github.event.inputs.run-tests == 'true'
+        run: ./gradlew :neoforge:runGameTestServer --no-daemon
+
       - name: Rename and upload JAR
         run: |
           MODVER=$(grep '^mod_version' gradle.properties | cut -d= -f2)

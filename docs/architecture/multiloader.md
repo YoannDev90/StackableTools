@@ -69,7 +69,7 @@ Do not create a fake `common` module that contains Fabric or NeoForge classes.
 | Mixins | Fabric Mixin config | NeoForge Mixin config | Horizon mixins/injections |
 | Config | `core` TOML | `core` TOML | Rust config |
 | Runtime | JVM + Fabric Loader | JVM + FML | Rust |
-| Artifact | `-fabric-mc<gen>.jar` | `-neoforge-mc26.3.jar` | `.hmod` |
+| Artifact | `-mc<gen>.jar` | `-neoforge-mc26.3.jar` | `.hmod` |
 
 Mixins remain platform-specific. They are not moved into `core`.
 
@@ -102,6 +102,9 @@ or misleading artifacts.
 
 # NeoForge development server
 ./gradlew :neoforge:runServer
+
+# NeoForge game tests
+./gradlew :neoforge:runGameTestServer
 ```
 
 `./gradlew build` currently also configures the NeoForge subproject. Use `:build`
@@ -122,9 +125,9 @@ not part of Gradle and must not be published as a Java mod.
 Artifacts:
 
 ```text
-stackabletools-<version>-fabric-mc1.20.jar
-stackabletools-<version>-fabric-mc1.21.jar
-stackabletools-<version>-fabric-mc26.jar
+stackabletools-<version>-mc1.20.jar
+stackabletools-<version>-mc1.21.jar
+stackabletools-<version>-mc26.jar
 stackabletools-<version>-neoforge-mc26.3.jar
 stackabletools-<version>-horizon-26.3.hmod   (when the Rust port exists)
 ```
@@ -135,7 +138,6 @@ Fabric JAR must never be uploaded as a NeoForge artifact.
 ## Open work
 
 - Port one 1.21 generation from Yarn to Mojang mappings for NeoForge 1.21.
-- Add NeoForge game/server integration tests.
 - Decide whether Forge 1.20.1 is still in scope.
 - Complete the Horizon Rust spike and verify its mod API version.
 - Add platform-specific publish targets.

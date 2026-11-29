@@ -37,6 +37,9 @@ jobs:
       - name: Test shared core
         run: ./gradlew :core:test --no-daemon -q
 
+      - name: Test NeoForge game tests
+        run: ./gradlew :neoforge:runGameTestServer --no-daemon -q
+
       - name: Build generation JARs
         run: ./scripts/build-generation-jars.sh
 

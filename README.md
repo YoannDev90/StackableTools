@@ -29,9 +29,9 @@
 | 1.21.4 | ✅ | ✅ |
 | 1.21.5 – 1.21.11 | ✅ | ❌ |
 | 26.1 – 26.3 (Fabric) | ✅ | ❌ |
-| 26.3 (NeoForge) | ✅ | ❌ |
+| 26.3 (NeoForge) | ✅ | ✅ |
 
-Automated Fabric server game tests run in CI for all supported Fabric versions, 1.20–26.3 (see `.github/workflows/gametest.yml`). NeoForge has been smoke-tested on a dedicated server only.
+Automated Fabric server game tests run for all supported Fabric versions, 1.20–26.3, and 25 NeoForge 26.3 game tests run in CI (see `.github/workflows/gametest.yml`).
 
 ## Main Features
 - **Stackable Tools**: Swords, pickaxes, shovels, axes, and more are now stackable!
