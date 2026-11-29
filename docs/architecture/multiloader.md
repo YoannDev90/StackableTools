@@ -77,11 +77,12 @@ Mixins remain platform-specific. They are not moved into `core`.
 
 | Platform | 1.20.x | 1.21.x | 26.x |
 | --- | --- | --- | --- |
-| Fabric | yes | yes | yes |
-| NeoForge | not yet | not yet | 26.3 |
-| Forge legacy | 1.20.1 only | no | no |
+| Fabric | 1.20–1.20.6 | 1.21.0–1.21.11 | 26.1–26.3 |
+| NeoForge | no | no | 26.3 |
 | Horizon | no | no | 26.3 |
-| Paper | dropped | dropped | dropped |
+
+Forge legacy (1.20.1 only) is undecided and Paper is dropped; neither is part
+of the active three-loader matrix.
 
 Unsupported combinations must be excluded from CI instead of producing empty
 or misleading artifacts.

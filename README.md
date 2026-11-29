@@ -22,17 +22,17 @@
 | **Modrinth**   | [Download on Modrinth](https://modrinth.com/mod/stackabletools)                       |
 
 ## Version Support
-| Version | Supported | Supported + Fully Tested |
-| :------ | :---------------------- | :----------------------- |
-| 1.20 – 1.20.6 | ✅ | ❌ |
-| 1.21.0 – 1.21.3 | ✅ | ❌ |
-| 1.21.4 | ✅ | ✅ |
-| 1.21.5 – 1.21.11 | ✅ | ❌ |
-| 26.1 – 26.3 (Fabric) | ✅ | ❌ |
-| 26.3 (NeoForge) | ✅ | ✅ |
-| 26.3 (Horizon native) | ✅ | ❌ |
 
-Automated Fabric server game tests run for all supported Fabric versions, 1.20–26.3, and 25 NeoForge 26.3 game tests run in CI (see `.github/workflows/gametest.yml`).
+| Minecraft | Fabric | NeoForge | Horizon |
+| :-------- | :----: | :------: | :-----: |
+| 1.20 – 1.20.6 | ✅ | — | — |
+| 1.21.0 – 1.21.11 | ✅ | — | — |
+| 26.1 – 26.2 | ✅ | — | — |
+| 26.3 | ✅ | ✅ | ✅ |
+
+✅ supported · — not available. Fabric covers 1.20–1.20.6, 1.21.0–1.21.11 and 26.1–26.3; NeoForge and Horizon are 26.3 only.
+
+1.21.4 is the fully QA-tested Fabric baseline; every other Fabric version has automated server game tests. NeoForge 26.3 has 25 game tests, and Horizon has 14 Rust unit tests plus `.hmod` package validation. Horizon in-game validation is still pending. See `.github/workflows/gametest.yml` and [`horizon/README.md`](horizon/README.md).
 
 ## Main Features
 - **Stackable Tools**: Swords, pickaxes, shovels, axes, and more are now stackable!
