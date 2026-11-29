@@ -23,6 +23,7 @@ jobs:
         shell: bash
         run: |
           GEN="${{ inputs.generation }}"
+          GEN="${GEN:-all}"
           sources=(
             "1.20|mc-1.20.5-1.20.6"
             "1.21|mc-1.21.11"
