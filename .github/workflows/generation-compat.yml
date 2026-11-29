@@ -25,9 +25,9 @@ jobs:
           GEN="${{ inputs.generation }}"
           GEN="${GEN:-all}"
           sources=(
-            "1.20|mc-1.20.5-1.20.6"
-            "1.21|mc-1.21.11"
-            "26|mc-26.3"
+            "1.20|1.20.5-1.20.6"
+            "1.21|1.21.11"
+            "26|26.3"
           )
           entries="[]"
           for entry in "${sources[@]}"; do
