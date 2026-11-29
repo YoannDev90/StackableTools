@@ -87,7 +87,7 @@ jobs:
           [ -n "${{ matrix.loader }}" ] && PROPS+=(-Ploader_version="${{ matrix.loader }}")
           build_ok=false
           for attempt in 1 2 3; do
-            if ./gradlew clean build "${PROPS[@]}" --no-daemon -q > build.log 2>&1; then
+            if ./gradlew :clean :build "${PROPS[@]}" --no-daemon -q > build.log 2>&1; then
               build_ok=true
               break
             fi
@@ -129,8 +129,46 @@ jobs:
           name: jar-mc-${{ matrix.id }}
           path: build/libs/stackabletools-${{ steps.mod_info.outputs.mod_version }}-mc${{ matrix.id }}.jar
 
+  build-neoforge:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          java-version: "25"
+          distribution: "zulu"
+          cache: "gradle"
+
+      - name: Install CI Maven mirror
+        run: |
+          mkdir -p ~/.gradle/init.d
+          cp .github/ci-mirrors.gradle ~/.gradle/init.d/ci-mirrors.gradle
+
+      - name: Make gradle wrapper executable
+        run: chmod +x ./gradlew
+
+      - name: Build NeoForge 26.3
+        run: ./gradlew :neoforge:clean :neoforge:build --no-daemon -q
+
+      - name: Run NeoForge game tests
+        if: github.event.inputs.run-tests == 'true'
+        run: ./gradlew :neoforge:runGameTestServer --no-daemon
+
+      - name: Rename and upload JAR
+        run: |
+          MODVER=$(grep '^mod_version' gradle.properties | cut -d= -f2)
+          mv "neoforge/build/libs/stackabletools-${MODVER}.jar" "neoforge/build/libs/stackabletools-${MODVER}-neoforge-mc26.3.jar"
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: jar-neoforge-mc26.3
+          path: neoforge/build/libs/stackabletools-*-neoforge-mc26.3.jar
+
   release:
-    needs: build
+    needs: [build, build-neoforge]
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4

@@ -1,6 +1,6 @@
 # StackableTools
 
-[![Fabric API](https://img.shields.io/badge/Loader-Fabric-orange.svg?style=for-the-badge)](https://fabricmc.net/)
+[![Loaders](https://img.shields.io/badge/Loaders-Fabric%20%2B%20NeoForge-orange.svg?style=for-the-badge)](docs/architecture/multiloader.md)
 [![License](https://img.shields.io/badge/License-CC0_1.0-green.svg?style=for-the-badge)](https://github.com/yoanndev90/StackableTools/blob/master/LICENSE)
 [![GitHub Release](https://img.shields.io/github/v/release/YoannDev90/StackableTools?style=for-the-badge)](https://github.com/yoanndev90/StackableTools/releases)
 [![Modrinth Downloads](https://img.shields.io/modrinth/dt/KrqAq3Cj?logo=modrinth&style=for-the-badge)](https://modrinth.com/mod/stackabletools)
@@ -13,7 +13,7 @@
 ---
 
 
-**StackableTools** is a powerful Minecraft Fabric mod rewritten in Kotlin that makes tools stackable, revolutionizing your inventory management without breaking the game's balance.
+**StackableTools** is a powerful Minecraft Fabric and NeoForge mod rewritten in Kotlin that makes tools stackable, revolutionizing your inventory management without breaking the game's balance.
 
 ## Download Links
 | Platform       | Link                                                                                  |
@@ -28,9 +28,10 @@
 | 1.21.0 – 1.21.3 | ✅ | ❌ |
 | 1.21.4 | ✅ | ✅ |
 | 1.21.5 – 1.21.11 | ✅ | ❌ |
-| 26.1 – 26.3 | ✅ | ❌ |
+| 26.1 – 26.3 (Fabric) | ✅ | ❌ |
+| 26.3 (NeoForge) | ✅ | ✅ |
 
-Automated server game tests run in CI for all supported versions, 1.20–26.3 (see `.github/workflows/gametest.yml`).
+Automated Fabric server game tests run for all supported Fabric versions, 1.20–26.3, and 25 NeoForge 26.3 game tests run in CI (see `.github/workflows/gametest.yml`).
 
 ## Main Features
 - **Stackable Tools**: Swords, pickaxes, shovels, axes, and more are now stackable!
@@ -78,9 +79,11 @@ All configuration-changing commands require permission level 2 (gamemasters). Th
 | `/config-mod` | Open the configuration file in a desktop editor. |
 
 ## Installation (User)
-1.  Download the latest `.jar` from the [Releases](https://github.com/yoanndev90/StackableTools/releases) page.
-2.  Install **Fabric Loader** and **Fabric API**.
+1.  Download the `.jar` matching your loader and Minecraft version from the [Releases](https://github.com/YoannDev90/StackableTools/releases) page.
+2.  Fabric: install **Fabric Loader** and **Fabric API**. NeoForge: install **NeoForge 26.3**.
 3.  Place the `.jar` in your `mods/` folder.
+
+See [the multi-loader architecture note](docs/architecture/multiloader.md) for supported combinations and build commands.
 
 ## License
 CC0 1.0 Universal. See [LICENSE](LICENSE) for details.

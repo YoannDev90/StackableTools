@@ -12,6 +12,8 @@ plugins {
     id("org.jetbrains.kotlin.jvm") version "2.3.20"
 }
 
+evaluationDependsOn(":core")
+
 val sysMcVersion: String = System.getProperty("mcVersion") ?: "1.21.4"
 val mcVersion: String = (project.findProperty("mcVersion") as? String) ?: sysMcVersion
 // Optional shared source tree for generation builds; defaults to the per-version tree.
@@ -71,6 +73,7 @@ sourceSets {
 }
 
 dependencies {
+    implementation(project(":core"))
     minecraft("com.mojang:minecraft:${providers.gradleProperty("minecraft_version").get()}")
 
     if (is26x) {
@@ -123,6 +126,8 @@ java {
 tasks.jar {
     inputs.property("archivesName", base.archivesName)
     duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+
+    from(project(":core").extensions.getByType(org.gradle.api.tasks.SourceSetContainer::class.java)["main"].output)
 
     from("LICENSE") {
         rename { "${it}_${base.archivesName.get()}" }

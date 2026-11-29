@@ -38,6 +38,7 @@ bin/
 # fabric
 
 run/
+run-gametest/
 
 # java
 

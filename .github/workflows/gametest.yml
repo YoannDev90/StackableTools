@@ -149,3 +149,32 @@ jobs:
             sleep $((attempt * 20))
           done
           exit 1
+
+  neoforge-gametest:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          java-version: "25"
+          distribution: "zulu"
+          cache: "gradle"
+          cache-dependency-path: |
+            **/*.gradle*
+            **/gradle-wrapper.properties
+            .github/gradle-cache-key
+
+      - name: Install CI Maven mirror
+        run: |
+          mkdir -p ~/.gradle/init.d
+          cp .github/ci-mirrors.gradle ~/.gradle/init.d/ci-mirrors.gradle
+
+      - name: Make gradle wrapper executable
+        run: chmod +x ./gradlew
+
+      - name: Run NeoForge game tests
+        run: ./gradlew :neoforge:runGameTestServer --no-daemon

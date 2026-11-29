@@ -39,7 +39,7 @@ while IFS= read -r generation; do
 
   built=false
   for attempt in 1 2 3; do
-    if ./gradlew clean build "${PROPS[@]}" --no-daemon -q > "build-generation-${ID}.log" 2>&1; then
+    if ./gradlew :clean :build "${PROPS[@]}" --no-daemon -q > "build-generation-${ID}.log" 2>&1; then
       built=true
       break
     fi
@@ -64,6 +64,11 @@ while IFS= read -r generation; do
   cp "$JAR" "$DIST/stackabletools-${VERSION}-mc${ID}.jar"
   rm -f "build-generation-${ID}.log"
 done < <(jq -c '.generations[]' versions.json)
+
+echo "Building NeoForge 26.3..."
+./gradlew :neoforge:clean :neoforge:build --no-daemon -q > "build-neoforge.log" 2>&1
+cp "neoforge/build/libs/stackabletools-${VERSION}.jar" "$DIST/stackabletools-${VERSION}-neoforge-mc26.3.jar"
+rm -f "build-neoforge.log"
 
 echo "Built generation artifacts:"
 ls -lh "$DIST"
