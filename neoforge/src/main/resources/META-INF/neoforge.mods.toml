@@ -12,7 +12,7 @@ version = "${version}"
 displayName = "StackableTools"
 authors = "Yoann"
 description = '''
-Un mod pour rendre les outils et autres objets empilables dans Minecraft.
+A mod that makes tools and other items stackable in Minecraft.
 '''
 iconFile = "assets/stackabletools/icon.png"
 displayURL = "https://github.com/YoannDev90/StackableTools"

@@ -1,16 +1,16 @@
 #!/bin/bash
 
-# 🔍 Script pour trouver automatiquement le dossier des launchers Minecraft (Prism, Freesm, MultiMC, etc.)
+# 🔍 Script to automatically locate Minecraft launcher directories (Prism, Freesm, MultiMC, etc.)
 
-echo "🔎 Recherche des launchers Minecraft installés..."
+echo "🔎 Searching for installed Minecraft launchers..."
 
-# Liste des chemins communs par OS (Fallback si les commandes échouent)
+# Common paths by OS (fallback if commands fail)
 if [[ "$OSTYPE" == "linux-gnu"* ]]; then
-    # Essayer de détecter via Flatpak si disponible
+    # Try Flatpak detection when available
     if command -v flatpak >/dev/null 2>&1; then
-        echo "📦 Détection via Flatpak..."
+        echo "📦 Detecting via Flatpak..."
         FLATPAK_APPS=$(flatpak list --app --columns=application)
-        
+
         # Prism
         if echo "$FLATPAK_APPS" | grep -q "org.prismlauncher.PrismLauncher"; then
             SEARCH_PATHS+=("$HOME/.var/app/org.prismlauncher.PrismLauncher/data/PrismLauncher")
@@ -25,7 +25,7 @@ if [[ "$OSTYPE" == "linux-gnu"* ]]; then
         fi
     fi
 
-    # Ajout des chemins standards
+    # Add standard paths
     SEARCH_PATHS+=(
         "$HOME/.local/share/PrismLauncher"
         "$HOME/.local/share/FreesmLauncher"
@@ -36,13 +36,13 @@ if [[ "$OSTYPE" == "linux-gnu"* ]]; then
     )
     INSTANCE_SUBDIR="instances"
 elif [[ "$OSTYPE" == "darwin"* ]]; then
-    # macOS - On peut utiliser 'mdfind' pour chercher les Apps installées
-    echo "🍎 Détection macOS via mdfind..."
+    # macOS - use 'mdfind' to find installed apps
+    echo "🍎 Detecting macOS via mdfind..."
     MDFIND_PRISM=$(mdfind "kMDItemCFBundleIdentifier == 'org.prismlauncher.PrismLauncher'" | head -n 1)
     if [ -n "$MDFIND_PRISM" ]; then
         SEARCH_PATHS+=("$HOME/Library/Application Support/PrismLauncher")
     fi
-    
+
     SEARCH_PATHS+=(
         "$HOME/Library/Application Support/PrismLauncher"
         "$HOME/Library/Application Support/FreesmLauncher"
@@ -63,20 +63,20 @@ fi
 
 FOUND=false
 
-echo "--- Résultats ---"
+echo "--- Results ---"
 for path in "${SEARCH_PATHS[@]}"; do
     if [ -d "$path" ]; then
-        echo "✅ TROUVÉ : $path"
-        
-        # Gestion spécifique pour le launcher officiel (versions/ au lieu de instances/)
+        echo "✅ FOUND: $path"
+
+        # Special handling for the official launcher (versions/ instead of instances/)
         if [[ "$path" == *".minecraft"* ]]; then
              if [ -d "$path/versions" ]; then
-                echo "   📂 Versions trouvées dans : $path/versions"
+                echo "   📂 Versions found in: $path/versions"
                 ls -1 "$path/versions" | sed 's/^/      - /'
             fi
-        # Pour les launchers type Prism/MultiMC
+        # For Prism/MultiMC-style launchers
         elif [ -d "$path/$INSTANCE_SUBDIR" ]; then
-            echo "   📂 Instances trouvées dans : $path/$INSTANCE_SUBDIR"
+            echo "   📂 Instances found in: $path/$INSTANCE_SUBDIR"
             ls -1 "$path/$INSTANCE_SUBDIR" | sed 's/^/      - /'
         fi
         FOUND=true
@@ -84,9 +84,9 @@ for path in "${SEARCH_PATHS[@]}"; do
 done
 
 if [ "$FOUND" = false ]; then
-    echo "❌ Aucun launcher standard n'a été trouvé automatiquement."
-    echo "💡 Vérifie ton installation ou ajoute ton chemin personnalisé dans SEARCH_PATHS."
+    echo "❌ No standard launcher was found automatically."
+    echo "💡 Check your installation or add your custom path to SEARCH_PATHS."
 else
     echo "---"
-    echo "💡 Copie l'un de ces chemins dans ton fichier compile_config.json (champ output_path)."
+    echo "💡 Copy one of these paths into your compile_config.json file (output_path field)."
 fi

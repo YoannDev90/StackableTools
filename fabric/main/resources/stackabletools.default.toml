@@ -1,16 +1,16 @@
-# Configuration pour StackableTools
+# StackableTools configuration
 
 [logging]
-# Activer ou désactiver les logs du mod
+# Enable or disable mod logging
 enable = true
-# Niveau de log minimal (DEBUG, INFO, WARN, ERROR, OFF)
+# Minimum log level (DEBUG, INFO, WARN, ERROR, OFF)
 level = "INFO"
 
 [stacking]
-# Activer ou désactiver l'empilement global
+# Enable or disable global stacking
 enable = true
 
-# Tailles de stack maximales par catégorie
+# Maximum stack sizes by category
 max_stack_size = 64
 max_tool_stack_size = 8
 max_potion_stack_size = 16
@@ -19,19 +19,19 @@ max_weapon_stack_size = 1
 max_elytra_stack_size = 1
 max_armor_piece_stack_size = 1
 
-# Catégories actives (tools, potions, armors, enchant_book, weapon, all)
-# Utilise des enums internes pour une configuration plus robuste
+# Active categories (tools, potions, armors, enchant_book, weapon, all)
+# Uses internal enums for more robust configuration
 active_categories = ["tools", "potions", "armors", "enchant_book", "weapons", "elytra"]
 
-# Liste d'IDs d'items (ex: "minecraft:diamond_hoe")
-# Item IDs à ignorer (prioritaire sur les catégories)
+# List of item IDs (e.g. "minecraft:diamond_hoe")
+# Item IDs to ignore (takes precedence over categories)
 excluded_item_ids = []
-# Item IDs à rendre empilables manuellement
+# Item IDs to make stackable manually
 manual_item_ids = []
 
-# Surcharges par item ou par tag, prioritaires sur les catégories.
-# La valeur 0 désactive l'empilement. Les tags commencent par "#".
-# Exemples :
+# Per-item or per-tag overrides, taking precedence over categories.
+# A value of 0 disables stacking. Tags start with "#".
+# Examples:
 # "minecraft:diamond_pickaxe" = 2
 # "#minecraft:swords" = 4
 [stacking.overrides]
