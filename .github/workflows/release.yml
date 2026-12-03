@@ -23,8 +23,27 @@ jobs:
     runs-on: ubuntu-24.04
     outputs:
       matrix: ${{ steps.gen_matrix.outputs.matrix }}
+      version: ${{ steps.version.outputs.version }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Compute release version
+        id: version
+        run: |
+          increment_version() {
+            local v=$1
+            local major=$(echo "$v" | cut -d. -f1)
+            local minor=$(echo "$v" | cut -d. -f2)
+            local patch=$(echo "$v" | cut -d. -f3)
+            echo "$major.$minor.$((patch + 1))"
+          }
+          VERSION=$(grep '^mod_version' gradle.properties | cut -d= -f2)
+          git fetch --tags
+          while git rev-parse "v$VERSION" >/dev/null 2>&1; do
+            VERSION=$(increment_version "$VERSION")
+          done
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
       - id: gen_matrix
         run: |
           FILTERED="[]"
@@ -82,7 +101,7 @@ jobs:
       - name: Build ${{ matrix.id }}
         if: steps.check_src.outputs.exists == 'true'
         run: |
-          PROPS=(-DmcVersion="${{ matrix.mc_src }}" -PmcVersion="${{ matrix.mc_src }}" -PsourceVersion="${{ matrix.source }}" -Pminecraft_version="${{ matrix.mc_ver }}" -Pfabric_api_version="${{ matrix.fabric_api }}" -PminecraftDependency="${{ matrix.dependency }}")
+          PROPS=(-DmcVersion="${{ matrix.mc_src }}" -PmcVersion="${{ matrix.mc_src }}" -PsourceVersion="${{ matrix.source }}" -Pminecraft_version="${{ matrix.mc_ver }}" -Pfabric_api_version="${{ matrix.fabric_api }}" -PminecraftDependency="${{ matrix.dependency }}" -Pmod_version="${{ needs.setup.outputs.version }}")
           [ -n "${{ matrix.yarn }}" ] && PROPS+=(-Pyarn_mappings="${{ matrix.yarn }}")
           [ -n "${{ matrix.loader }}" ] && PROPS+=(-Ploader_version="${{ matrix.loader }}")
           build_ok=false
@@ -106,7 +125,7 @@ jobs:
       - name: Run game tests
         if: steps.check_src.outputs.exists == 'true' && github.event.inputs.run-tests == 'true'
         run: |
-          PROPS=(-DmcVersion="${{ matrix.mc_src }}" -PmcVersion="${{ matrix.mc_src }}" -PsourceVersion="${{ matrix.source }}" -PtestSourceVersion="${{ matrix.mc_src }}" -Pminecraft_version="${{ matrix.mc_ver }}" -Pfabric_api_version="${{ matrix.fabric_api }}" -PminecraftDependency="${{ matrix.dependency }}" -PenableGameTests=true)
+          PROPS=(-DmcVersion="${{ matrix.mc_src }}" -PmcVersion="${{ matrix.mc_src }}" -PsourceVersion="${{ matrix.source }}" -PtestSourceVersion="${{ matrix.mc_src }}" -Pminecraft_version="${{ matrix.mc_ver }}" -Pfabric_api_version="${{ matrix.fabric_api }}" -PminecraftDependency="${{ matrix.dependency }}" -PenableGameTests=true -Pmod_version="${{ needs.setup.outputs.version }}")
           [ -n "${{ matrix.yarn }}" ] && PROPS+=(-Pyarn_mappings="${{ matrix.yarn }}")
           [ -n "${{ matrix.loader }}" ] && PROPS+=(-Ploader_version="${{ matrix.loader }}")
           ./gradlew runGameTest "${PROPS[@]}" --no-daemon -q
@@ -114,7 +133,7 @@ jobs:
       - name: Get mod version
         if: steps.check_src.outputs.exists == 'true'
         id: mod_info
-        run: echo "mod_version=$(grep '^mod_version' gradle.properties | cut -d= -f2)" >> $GITHUB_OUTPUT
+        run: echo "mod_version=${{ needs.setup.outputs.version }}" >> $GITHUB_OUTPUT
 
       - name: Rename and upload JAR
         if: steps.check_src.outputs.exists == 'true'
@@ -130,6 +149,7 @@ jobs:
           path: build/libs/stackabletools-${{ steps.mod_info.outputs.mod_version }}-mc${{ matrix.id }}.jar
 
   build-neoforge:
+    needs: setup
     runs-on: ubuntu-24.04
     strategy:
       fail-fast: false
@@ -188,15 +208,16 @@ jobs:
             -Pneoforge_version="${{ matrix.neoforge }}" \
             -Pneoforge_minecraft_version="${{ matrix.mc }}" \
             -Pneoforge_minecraft_dependency="${{ matrix.range }}" \
-            -PneoforgeMetadata="${{ matrix.metadata }}"
+            -PneoforgeMetadata="${{ matrix.metadata }}" \
+            -Pmod_version="${{ needs.setup.outputs.version }}"
 
       - name: Run NeoForge game tests
         if: matrix.id == '26' && github.event.inputs.run-tests == 'true'
-        run: ./gradlew :neoforge:runGameTestServer --no-daemon
+        run: ./gradlew :neoforge:runGameTestServer --no-daemon -Pmod_version="${{ needs.setup.outputs.version }}"
 
       - name: Rename and upload JAR
         run: |
-          MODVER=$(grep '^mod_version' gradle.properties | cut -d= -f2)
+          MODVER="${{ needs.setup.outputs.version }}"
           mv "neoforge/build/libs/stackabletools-${MODVER}.jar" "neoforge/build/libs/stackabletools-${MODVER}-neoforge-mc${{ matrix.id }}.jar"
 
       - name: Upload artifact
@@ -206,7 +227,7 @@ jobs:
           path: neoforge/build/libs/stackabletools-*-neoforge-mc${{ matrix.id }}.jar
 
   release:
-    needs: [build, build-neoforge]
+    needs: [setup, build, build-neoforge]
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
@@ -232,21 +253,7 @@ jobs:
           git config user.name "github-actions"
           git config user.email "github-actions@github.com"
 
-          increment_version() {
-            local v=$1
-            local major=$(echo "$v" | cut -d. -f1)
-            local minor=$(echo "$v" | cut -d. -f2)
-            local patch=$(echo "$v" | cut -d. -f3)
-            echo "$major.$minor.$((patch + 1))"
-          }
-
-          VERSION=$(grep '^mod_version' gradle.properties | cut -d= -f2)
-          git fetch --tags
-
-          while git rev-parse "v$VERSION" >/dev/null 2>&1; do
-            VERSION=$(increment_version "$VERSION")
-          done
-
+          VERSION="${{ needs.setup.outputs.version }}"
           CURRENT_VERSION=$(grep '^mod_version' gradle.properties | cut -d= -f2)
           if [ "$VERSION" != "$CURRENT_VERSION" ]; then
             sed -i "s/^mod_version=$CURRENT_VERSION/mod_version=$VERSION/" gradle.properties
